@@ -4,6 +4,8 @@ A backend module for Neos CMS that shows who changed what on the live site, when
 
 It adds *Management → History* to the backend and only reads: it does not change content or write events.
 
+![The history list with one publish opened, showing titles and descriptions before and after](Documentation/history.png)
+
 ## Features
 
 - List of publishes and direct changes to the live workspace, newest first
