@@ -8,7 +8,7 @@ use Neos\Flow\Annotations as Flow;
 
 /**
  * Reduces the entries of one changeset to what an editor would call a change:
- * several edits of a node become one, and edits that cancel each other out disappear.
+ * several edits of a node become one, and edits that cancel each other out disappear, like hiding and showing it again.
  */
 #[Flow\Proxy(false)]
 final class EntryMerger
@@ -25,6 +25,8 @@ final class EntryMerger
         $editTargets = [];
         /** @var array<string,int> $moveTargets */
         $moveTargets = [];
+        /** @var array<string,int> $visibilityToggles position of a hiding or showing that may still be undone */
+        $visibilityToggles = [];
 
         foreach ($entries as $entry) {
             $key = json_encode([$entry->nodeAggregateId, array_keys($entry->dimensions), $entry->authorId], JSON_THROW_ON_ERROR);
@@ -41,8 +43,18 @@ final class EntryMerger
                 continue;
             }
 
-            $position = count($merged);
+            $isVisibilityToggle = in_array($entry->kind, [EntryKind::Hidden, EntryKind::Shown], true);
+            // of the same node, so the one before can only be the opposite
+            if ($isVisibilityToggle && isset($visibilityToggles[$key])) {
+                unset($merged[$visibilityToggles[$key]], $visibilityToggles[$key]);
+                continue;
+            }
+
             $merged[] = $entry;
+            $position = array_key_last($merged);
+            if ($isVisibilityToggle) {
+                $visibilityToggles[$key] = $position;
+            }
             if (in_array($entry->kind, [EntryKind::Created, EntryKind::Translated, EntryKind::Changed], true)) {
                 $editTargets[$key] = $position;
             }

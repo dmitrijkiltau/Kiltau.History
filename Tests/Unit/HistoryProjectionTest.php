@@ -368,6 +368,29 @@ final class HistoryProjectionTest extends TestCase
     }
 
     #[Test]
+    public function hidingAndShowingAgainCancelsOut(): void
+    {
+        $this->create('home', title: 'Home');
+        // shown and hidden again, as when a hidden page gets a new date
+        $this->tag('home', 'disabled', 'twice', isTagged: false);
+        $this->tag('home', 'disabled', 'twice');
+        self::assertSame([], EntryMerger::merge($this->entries('twice')));
+
+        $this->tag('home', 'disabled', 'thrice', isTagged: false);
+        $this->tag('home', 'disabled', 'thrice');
+        $this->tag('home', 'disabled', 'thrice', isTagged: false);
+        self::assertSame(
+            [EntryKind::Shown],
+            array_map(static fn (Entry $entry) => $entry->kind, EntryMerger::merge($this->entries('thrice')))
+        );
+
+        // who hid and who showed it stays visible
+        $this->tag('home', 'disabled', 'shared', user: 'jane');
+        $this->tag('home', 'disabled', 'shared', isTagged: false, user: 'john');
+        self::assertCount(2, EntryMerger::merge($this->entries('shared')));
+    }
+
+    #[Test]
     public function editsOfANewNodeAreMergedIntoItsCreation(): void
     {
         $this->create('home', title: 'Home');
@@ -526,10 +549,10 @@ final class HistoryProjectionTest extends TestCase
         ]), $correlation);
     }
 
-    private function tag(string $id, string $tag, string $correlation, bool $isTagged = true): void
+    private function tag(string $id, string $tag, string $correlation, bool $isTagged = true, string $user = 'jane'): void
     {
         $values = [...$this->node($id), 'affectedDimensionSpacePoints' => [self::EN], 'tag' => $tag];
-        $this->apply($isTagged ? SubtreeWasTagged::fromArray($values) : SubtreeWasUntagged::fromArray($values), $correlation);
+        $this->apply($isTagged ? SubtreeWasTagged::fromArray($values) : SubtreeWasUntagged::fromArray($values), $correlation, $user);
     }
 
     private function remove(string $id, string $correlation): void
