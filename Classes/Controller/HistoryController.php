@@ -60,11 +60,16 @@ class HistoryController extends AbstractModuleController
         ?string $to = null,
         bool $technical = false,
         int $page = 1,
+        ?string $site = null,
     ): void {
         $contentRepository = $this->contentRepository();
         $liveNodes = $this->liveNodes($contentRepository);
-        $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical);
+        $sites = $this->presenter->sites($contentRepository, $liveNodes);
+        $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical, $site)
+            ->withHiddenSites($sites['hidden']);
         $finder = $contentRepository->projectionState(HistoryFinder::class);
+        // within one site, naming it on every row says nothing
+        $showSites = count($sites['visible']) > 1 && $filter->siteId === null;
 
         $numberOfPages = max(1, (int)ceil($finder->countChangesets($filter) / self::CHANGESETS_PER_PAGE));
         $page = min(max(1, $page), $numberOfPages);
@@ -74,6 +79,7 @@ class HistoryController extends AbstractModuleController
                 $contentRepository,
                 $liveNodes,
                 $filter,
+                $showSites ? $sites['visible'] : [],
                 self::CHANGESETS_PER_PAGE,
                 ($page - 1) * self::CHANGESETS_PER_PAGE
             ),
@@ -82,8 +88,10 @@ class HistoryController extends AbstractModuleController
             'withoutDocumentArguments' => $filter->withoutDocument()->toArguments(),
             'documentLabel' => $filter->documentId === null
                 ? null
-                : $this->presenter->documentLabel($liveNodes, $filter->documentId, $finder->findLatestDocumentLabel($filter->documentId)),
-            'persons' => $this->personOptions($finder),
+                : $this->presenter->documentLabel($liveNodes, $filter->documentId, $finder->findLatestDocumentLabel($filter->documentId, $filter->hiddenSiteIds)),
+            'persons' => $this->personOptions($finder, $filter->hiddenSiteIds),
+            'sites' => $sites['visible'],
+            'showSites' => $showSites,
             'dimensions' => $this->dimensionOptions($contentRepository),
             'page' => $page,
             'numberOfPages' => $numberOfPages,
@@ -102,13 +110,16 @@ class HistoryController extends AbstractModuleController
         ?string $to = null,
         bool $technical = false,
         int $offset = 0,
+        ?string $site = null,
     ): void {
         $contentRepository = $this->contentRepository();
-        $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical);
+        $liveNodes = $this->liveNodes($contentRepository);
+        $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical, $site)
+            ->withHiddenSites($this->presenter->sites($contentRepository, $liveNodes)['hidden']);
         $offset = max(0, $offset);
         $documents = $this->presenter->documents(
             $contentRepository,
-            $this->liveNodes($contentRepository),
+            $liveNodes,
             $filter,
             $changeset,
             self::DOCUMENTS_PER_REQUEST,
@@ -142,12 +153,13 @@ class HistoryController extends AbstractModuleController
     }
 
     /**
+     * @param list<string> $hiddenSiteIds
      * @return array<string,string>
      */
-    private function personOptions(HistoryFinder $finder): array
+    private function personOptions(HistoryFinder $finder, array $hiddenSiteIds): array
     {
         $options = [];
-        foreach ($finder->findPersonIds() as $personId) {
+        foreach ($finder->findPersonIds($hiddenSiteIds) as $personId) {
             $options[$personId] = $this->labels->person($personId);
         }
         natcasesort($options);

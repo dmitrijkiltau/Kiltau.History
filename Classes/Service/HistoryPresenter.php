@@ -17,6 +17,7 @@ use Neos\ContentRepository\Core\ContentRepository;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAddress;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
+use Neos\Neos\Domain\Repository\SiteRepository;
 use Neos\Neos\Domain\Service\WorkspaceService;
 
 /**
@@ -34,17 +35,45 @@ class HistoryPresenter
     protected Labels $labels;
 
     #[Flow\Inject]
+    protected SiteRepository $siteRepository;
+
+    #[Flow\Inject]
     protected ChangeRenderer $changeRenderer;
 
     /**
+     * The sites the user may see, and those to leave out of everything
+     *
+     * @return array{visible: array<string,string>, hidden: list<string>} visible names are indexed by site node id
+     */
+    public function sites(ContentRepository $contentRepository, LiveNodes $liveNodes): array
+    {
+        $finder = $contentRepository->projectionState(HistoryFinder::class);
+        $visible = [];
+        $hidden = [];
+        foreach ($finder->findSiteIds() as $siteId) {
+            if (!$liveNodes->canAccessSite($siteId)) {
+                $hidden[] = $siteId;
+                continue;
+            }
+            $nodeName = $liveNodes->nodeName($siteId);
+            $visible[$siteId] = ($nodeName === null ? null : $this->siteRepository->findOneByNodeName($nodeName)?->getName())
+                ?? $finder->findLatestDocumentLabel($siteId)
+                ?? $this->labels->translate('document.untitled');
+        }
+        natcasesort($visible);
+        return ['visible' => $visible, 'hidden' => $hidden];
+    }
+
+    /**
+     * @param array<string,string> $siteNames names by site node id, empty if the list shows no sites
      * @return list<ChangesetItem>
      */
-    public function changesets(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, int $limit, int $offset): array
+    public function changesets(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, array $siteNames, int $limit, int $offset): array
     {
         $finder = $contentRepository->projectionState(HistoryFinder::class);
         $changesets = $finder->findChangesets($filter, $limit, $offset);
         $documents = $finder->findDocuments(array_map(static fn (Changeset $changeset) => $changeset->id, $changesets), $filter);
-        return array_map(function (Changeset $changeset) use ($contentRepository, $liveNodes, $filter, $documents) {
+        return array_map(function (Changeset $changeset) use ($contentRepository, $liveNodes, $filter, $siteNames, $documents) {
             $changesetDocuments = $documents[$changeset->id] ?? [];
             $firstDocuments = array_slice($changesetDocuments, 0, self::DOCUMENTS_PER_CHANGESET);
             return new ChangesetItem(
@@ -52,6 +81,10 @@ class HistoryPresenter
                 recordedAt: $changeset->recordedAt,
                 person: $this->labels->person($changeset->userId),
                 sourceWorkspace: $this->workspaceTitle($contentRepository, $changeset->sourceWorkspaceName),
+                siteNames: array_values(array_intersect_key(
+                    $siteNames,
+                    array_flip(array_filter(array_map(static fn (ChangedDocument $document) => $document->siteId, $changesetDocuments)))
+                )),
                 documentLabels: array_map(
                     fn (ChangedDocument $document) => $this->documentLabel($liveNodes, $document->id, $document->label),
                     $firstDocuments

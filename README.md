@@ -8,7 +8,8 @@ It adds *Management → History* to the backend and only reads: it does not chan
 
 - List of publishes and direct changes to the live workspace, newest first
 - Changes grouped by page, with before/after values, text differences and images
-- Filters for person, date range, language and page (which gives the history of a page)
+- Filters for site, person, date range, language and page (which gives the history of a page)
+- With several sites, the list names the site of each publish
 - Technical changes, such as automatically created content, are hidden by default
 - Repeated edits within one publish are merged, and edits that cancel each other out are left out
 - English and German
@@ -56,12 +57,15 @@ All editors (`Neos.Neos:AbstractEditor`) can open the module. To limit it, chang
 
 Within the module:
 
+- Sites that a user is not allowed to read are left out completely, including who published them and when. A user can see a site if they can read its site node in at least one language.
+- A site that no longer exists is shown to administrators only.
 - Values of content that a user is not allowed to read are hidden.
 - Values of content that no longer exists are shown to administrators only.
 
 ## Limits
 
 - Titles of deleted pages stay visible to everyone who can open the module. Once a deleted page is permanently removed, this includes pages that were restricted before.
+- A page moved to another site keeps its older entries on the old site. The move itself belongs to the new site, so users of the old site only do not see it.
 - Drafts and discarded changes are not recorded, nor are logins, users, media or settings.
 - The module uses Fusion components that `neos/workspace-ui` marks as internal, so check it after Neos updates.
 

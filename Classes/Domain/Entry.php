@@ -30,6 +30,8 @@ final readonly class Entry
         public ?string $authorId,
         public ?\DateTimeImmutable $editedAt,
         public array $changes,
+        /** NULL if the changes do not belong to a site */
+        public ?string $siteId = null,
     ) {
     }
 
@@ -66,6 +68,7 @@ final readonly class Entry
             $this->authorId,
             $later->editedAt ?? $this->editedAt,
             array_values($changes),
+            $later->siteId ?? $this->siteId,
         );
     }
 

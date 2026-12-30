@@ -87,6 +87,7 @@ final readonly class HistoryTables
             self::column('is_tethered', Types::BOOLEAN),
             self::column('is_technical', Types::BOOLEAN),
             DbalSchemaFactory::columnForGenericText('label', $platform)->setNotnull(false),
+            DbalSchemaFactory::columnForNodeAggregateId('site_id', $platform)->setNotnull(false),
             DbalSchemaFactory::columnForNodeAggregateId('document_id', $platform)->setNotnull(false),
             DbalSchemaFactory::columnForGenericText('document_label', $platform)->setNotnull(false),
             DbalSchemaFactory::columnForGenericText('dimensions', $platform),
@@ -96,6 +97,7 @@ final readonly class HistoryTables
         ]);
         $table->setPrimaryKey(['sequence_number']);
         $table->addIndex(['changeset_id']);
+        $table->addIndex(['site_id']);
         $table->addIndex(['document_id']);
         $table->addIndex(['node_aggregate_id']);
         $table->addIndex(['author_id']);

@@ -14,13 +14,14 @@ Kiltau.History.HistoryController.index = Neos.Fusion:Component {
         <legend>{props.i18n.id('module.label').translate()}</legend>
         <Kiltau.History:Component.Filter
           filter={props.filter}
+          sites={sites}
           persons={persons}
           dimensions={dimensions}
           documentLabel={documentLabel}
           withoutDocumentArguments={withoutDocumentArguments}
         />
         <div id="history-results" aria-live="polite">
-          <Kiltau.History:Component.ChangesetTable @if={Array.length(props.changesets) > 0} changesets={props.changesets}/>
+          <Kiltau.History:Component.ChangesetTable @if={Array.length(props.changesets) > 0} changesets={props.changesets} showSites={showSites}/>
           <p @if={Array.length(props.changesets) == 0} class="history-empty">
             {props.i18n.id(props.filter.active ? 'list.emptyFiltered' : 'list.empty').translate()}
           </p>

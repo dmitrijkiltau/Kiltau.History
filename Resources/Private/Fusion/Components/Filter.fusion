@@ -1,6 +1,8 @@
 prototype(Kiltau.History:Component.Filter) < prototype(Neos.Fusion:Component) {
   /// \Kiltau\History\Domain\HistoryFilter
   filter = null
+  /// array<string,string> names by site node id
+  sites = ${{}}
   /// array<string,string> names by user id
   persons = ${{}}
   /// array<string,string> labels by dimension space point hash
@@ -37,6 +39,15 @@ prototype(Kiltau.History:Component.Filter) < prototype(Neos.Fusion:Component) {
       hx-push-url="true"
     >
       <input @if={props.filter.documentId} type="hidden" name="moduleArguments[document]" value={props.filter.documentId}/>
+      <label @if={Array.length(props.sites) > 1}>
+        <span>{private.i18n.id('filter.site').translate()}</span>
+        <Kiltau.History:Component.Select
+          name="moduleArguments[site]"
+          emptyLabel={private.i18n.id('filter.site.all').translate()}
+          options={props.sites}
+          value={props.filter.siteId}
+        />
+      </label>
       <label>
         <span>{private.i18n.id('filter.person').translate()}</span>
         <Kiltau.History:Component.Select

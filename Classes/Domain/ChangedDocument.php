@@ -15,6 +15,8 @@ final readonly class ChangedDocument
         public ?string $id,
         /** The title when the changes were made */
         public ?string $label,
+        /** NULL if the changes do not belong to a site */
+        public ?string $siteId = null,
     ) {
     }
 }

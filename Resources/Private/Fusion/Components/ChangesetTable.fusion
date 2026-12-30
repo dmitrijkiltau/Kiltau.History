@@ -1,6 +1,7 @@
 prototype(Kiltau.History:Component.ChangesetTable) < prototype(Neos.Fusion:Component) {
   /// \Kiltau\History\ViewModel\ChangesetItem[]
   changesets = ${[]}
+  showSites = false
 
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
 
@@ -12,12 +13,13 @@ prototype(Kiltau.History:Component.ChangesetTable) < prototype(Neos.Fusion:Compo
           <th>{private.i18n.id('list.published').translate()}</th>
           <th>{private.i18n.id('list.person').translate()}</th>
           <th>{private.i18n.id('list.workspace').translate()}</th>
+          <th @if={props.showSites}>{private.i18n.id('list.site').translate()}</th>
           <th>{private.i18n.id('list.documents').translate()}</th>
         </tr>
       </thead>
       <tbody>
         <Neos.Fusion:Loop items={props.changesets} itemName="changeset">
-          <Kiltau.History:Component.ChangesetTableRow changeset={changeset}/>
+          <Kiltau.History:Component.ChangesetTableRow changeset={changeset} showSites={props.showSites}/>
         </Neos.Fusion:Loop>
       </tbody>
     </table>
@@ -27,6 +29,7 @@ prototype(Kiltau.History:Component.ChangesetTable) < prototype(Neos.Fusion:Compo
 prototype(Kiltau.History:Component.ChangesetTableRow) < prototype(Neos.Fusion:Component) {
   /// \Kiltau\History\ViewModel\ChangesetItem
   changeset = null
+  showSites = false
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
@@ -65,6 +68,7 @@ prototype(Kiltau.History:Component.ChangesetTableRow) < prototype(Neos.Fusion:Co
           {private.i18n.id('list.direct').translate()}
         </span>
       </td>
+      <td @if={props.showSites}>{String.htmlSpecialChars(Array.join(props.changeset.siteNames, ', '))}</td>
       <td class="history-documents-column">
         {String.htmlSpecialChars(Array.join(props.changeset.documentLabels, ', '))}
         <span @if={props.changeset.moreDocuments > 0} class="history-subtle">
@@ -73,7 +77,7 @@ prototype(Kiltau.History:Component.ChangesetTableRow) < prototype(Neos.Fusion:Co
       </td>
     </tr>
     <tr id={private.detailsId} class="history-details" hidden={true}>
-      <td colspan="5"></td>
+      <td colspan={props.showSites ? 6 : 5}></td>
     </tr>
   `
 }

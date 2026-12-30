@@ -30,6 +30,10 @@
         <source>Workspace</source>
       </trans-unit>
 
+      <trans-unit id="list.site" xml:space="preserve">
+        <source>Site</source>
+      </trans-unit>
+
       <trans-unit id="list.documents" xml:space="preserve">
         <source>Pages</source>
       </trans-unit>
@@ -60,6 +64,14 @@
 
       <trans-unit id="filter.person.all" xml:space="preserve">
         <source>Everyone</source>
+      </trans-unit>
+
+      <trans-unit id="filter.site" xml:space="preserve">
+        <source>Site</source>
+      </trans-unit>
+
+      <trans-unit id="filter.site.all" xml:space="preserve">
+        <source>All sites</source>
       </trans-unit>
 
       <trans-unit id="filter.dimension" xml:space="preserve">

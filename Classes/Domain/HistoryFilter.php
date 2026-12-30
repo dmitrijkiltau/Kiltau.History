@@ -19,6 +19,14 @@ final readonly class HistoryFilter
         public ?string $from,
         public ?string $to,
         public bool $includeTechnical,
+        /** Node aggregate id of a site node */
+        public ?string $siteId,
+        /**
+         * Sites the user may not see. They restrict the result but are not arguments of the request.
+         *
+         * @var list<string>
+         */
+        public array $hiddenSiteIds = [],
     ) {
     }
 
@@ -32,6 +40,7 @@ final readonly class HistoryFilter
         ?string $from = null,
         ?string $to = null,
         bool $includeTechnical = false,
+        ?string $siteId = null,
     ): self {
         return new self(
             $personId ?: null,
@@ -40,6 +49,7 @@ final readonly class HistoryFilter
             self::parseDay($from)?->format('Y-m-d'),
             self::parseDay($to)?->format('Y-m-d'),
             $includeTechnical,
+            $siteId ?: null,
         );
     }
 
@@ -69,6 +79,14 @@ final readonly class HistoryFilter
         return new self(...array_merge(get_object_vars($this), ['documentId' => $documentId]));
     }
 
+    /**
+     * @param list<string> $hiddenSiteIds
+     */
+    public function withHiddenSites(array $hiddenSiteIds): self
+    {
+        return new self(...array_merge(get_object_vars($this), ['hiddenSiteIds' => $hiddenSiteIds]));
+    }
+
     public function withoutDocument(): self
     {
         return new self(...array_merge(get_object_vars($this), ['documentId' => null]));
@@ -82,6 +100,7 @@ final readonly class HistoryFilter
     public function toArguments(): array
     {
         return array_filter([
+            'site' => $this->siteId,
             'person' => $this->personId,
             'dimension' => $this->dimension,
             'document' => $this->documentId,

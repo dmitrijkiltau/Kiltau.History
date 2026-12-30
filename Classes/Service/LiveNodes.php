@@ -63,6 +63,29 @@ final class LiveNodes
     }
 
     /**
+     * Whether the user may see that anything happened on a site. Who may read the site node in at least one dimension
+     * may. A site that no longer exists cannot be checked, so it is for administrators only.
+     */
+    public function canAccessSite(string $siteId): bool
+    {
+        $nodes = $this->find($siteId);
+        foreach ($nodes as $node) {
+            if ($this->authorizationService->getNodePermissions($node, $this->roles)->read) {
+                return true;
+            }
+        }
+        return $nodes === [] && $this->userIsAdministrator;
+    }
+
+    /**
+     * The node name of a site node, NULL if it no longer exists
+     */
+    public function nodeName(string $nodeAggregateId): ?string
+    {
+        return ($this->find($nodeAggregateId)[0] ?? null)?->name?->value;
+    }
+
+    /**
      * A node that exists, is not deleted and may be read
      *
      * @param list<string> $preferredOriginHashes

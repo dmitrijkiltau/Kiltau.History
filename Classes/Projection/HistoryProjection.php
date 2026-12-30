@@ -39,6 +39,7 @@ use Neos\ContentRepository\Core\Projection\ProjectionInterface;
 use Neos\ContentRepository\Core\Projection\ProjectionStatus;
 use Neos\EventStore\Model\EventEnvelope;
 use Neos\Flow\Annotations as Flow;
+use Neos\Neos\Domain\Service\NodeTypeNameFactory;
 use Neos\Neos\Domain\SubtreeTagging\NeosSubtreeTag;
 
 /**
@@ -373,7 +374,7 @@ final readonly class HistoryProjection implements ProjectionInterface
         foreach ($dimensions as $dimensionSpacePoint) {
             $dimensionsByHash[$dimensionSpacePoint->hash] = $dimensionSpacePoint->coordinates;
         }
-        $document = $state === null ? null : $this->findDocument($state, array_keys($dimensionsByHash));
+        [$document, $siteId] = $state === null ? [null, null] : $this->findDocumentAndSite($state, array_keys($dimensionsByHash));
         $metadata = $eventEnvelope->event->metadata;
 
         $entry = new Entry(
@@ -390,6 +391,7 @@ final readonly class HistoryProjection implements ProjectionInterface
             authorId: self::initiatingUserId($eventEnvelope),
             editedAt: $metadata === null ? null : InitiatingEventMetadata::getInitiatingTimestamp($metadata),
             changes: $changes,
+            siteId: $siteId,
         );
         $this->ensureChangeset($entry, $eventEnvelope);
         $this->dbal->delete($this->tables->entry, ['sequence_number' => $entry->sequenceNumber]);
@@ -401,6 +403,7 @@ final readonly class HistoryProjection implements ProjectionInterface
             'node_type' => $entry->nodeTypeName,
             'is_tethered' => $entry->isTethered,
             'is_technical' => $entry->isTechnical(),
+            'site_id' => $entry->siteId,
             'label' => $entry->label,
             'document_id' => $entry->documentId,
             'document_label' => $entry->documentLabel,
@@ -441,22 +444,30 @@ final readonly class HistoryProjection implements ProjectionInterface
     }
 
     /**
+     * The nearest document and the site of a node. A site is a child of the sites root node.
+     *
      * @param list<string> $preferredHashes
+     * @return array{NodeState|null, string|null} the document and the id of the site node
      */
-    private function findDocument(NodeState $state, array $preferredHashes): ?NodeState
+    private function findDocumentAndSite(NodeState $state, array $preferredHashes): array
     {
+        $document = null;
         $visited = [];
         $current = $state;
         while ($current !== null && !isset($visited[$current->nodeAggregateId])) {
-            if (($this->isDocument)($current->nodeTypeName)) {
-                return $current;
+            if ($document === null && ($this->isDocument)($current->nodeTypeName)) {
+                $document = $current;
             }
             $visited[$current->nodeAggregateId] = true;
-            $current = $current->parentId === null
+            $parent = $current->parentId === null
                 ? null
                 : $this->nodes->findAny($current->parentId, [...$preferredHashes, $state->originHash]);
+            if ($parent?->nodeTypeName === NodeTypeNameFactory::NAME_SITES) {
+                return [$document, $current->nodeAggregateId];
+            }
+            $current = $parent;
         }
-        return null;
+        return [$document, null];
     }
 
     /**

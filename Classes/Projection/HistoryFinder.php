@@ -66,7 +66,7 @@ final readonly class HistoryFinder implements ProjectionStateInterface
             return [];
         }
         $rows = $this->entryQuery($filter)
-            ->select('e.changeset_id, e.document_id, e.document_label')
+            ->select('e.changeset_id, e.site_id, e.document_id, e.document_label')
             ->andWhere('e.changeset_id IN (:changesetIds)')
             ->setParameter('changesetIds', $changesetIds, ArrayParameterType::STRING)
             ->orderBy('e.sequence_number')
@@ -76,7 +76,7 @@ final readonly class HistoryFinder implements ProjectionStateInterface
             $key = $row['document_id'] ?? '';
             $label = $row['document_label'] ?? ($documents[$row['changeset_id']][$key]->label ?? null);
             // a later row replaces the earlier one in place, so the last title wins
-            $documents[$row['changeset_id']][$key] = new ChangedDocument($row['changeset_id'], $row['document_id'], $label);
+            $documents[$row['changeset_id']][$key] = new ChangedDocument($row['changeset_id'], $row['document_id'], $label, $row['site_id']);
         }
         return array_map(array_values(...), $documents);
     }
@@ -107,29 +107,48 @@ final readonly class HistoryFinder implements ProjectionStateInterface
             authorId: $row['author_id'],
             editedAt: $row['edited_at'] === null ? null : self::parseDate($row['edited_at']),
             changes: array_map(Change::fromArray(...), json_decode($row['changes'], true, 512, JSON_THROW_ON_ERROR)),
+            siteId: $row['site_id'],
         ), $rows);
+    }
+
+    /**
+     * @return list<string> node aggregate ids of all sites that have a history
+     */
+    public function findSiteIds(): array
+    {
+        return $this->dbal->fetchFirstColumn(
+            'SELECT DISTINCT site_id FROM ' . $this->tables->entry . ' WHERE site_id IS NOT NULL'
+        );
     }
 
     /**
      * Everyone who edited or published something
      *
+     * @param list<string> $hiddenSiteIds
      * @return list<string>
      */
-    public function findPersonIds(): array
+    public function findPersonIds(array $hiddenSiteIds = []): array
     {
-        return $this->dbal->fetchFirstColumn(
-            'SELECT author_id FROM ' . $this->tables->entry . ' WHERE author_id IS NOT NULL'
-            . ' UNION SELECT user_id FROM ' . $this->tables->changeset . ' WHERE user_id IS NOT NULL'
-        );
+        $rows = $this->entryQuery(HistoryFilter::create(includeTechnical: true)->withHiddenSites($hiddenSiteIds))
+            ->select('DISTINCT e.author_id, c.user_id')
+            ->executeQuery()
+            ->fetchAllNumeric();
+        $personIds = array_merge(...$rows);
+        return array_values(array_unique(array_filter($personIds, static fn (?string $personId) => $personId !== null)));
     }
 
-    public function findLatestDocumentLabel(string $documentId): ?string
+    /**
+     * @param list<string> $hiddenSiteIds
+     */
+    public function findLatestDocumentLabel(string $documentId, array $hiddenSiteIds = []): ?string
     {
-        $label = $this->dbal->fetchOne(
-            'SELECT document_label FROM ' . $this->tables->entry
-            . ' WHERE document_id = :id AND document_label IS NOT NULL ORDER BY sequence_number DESC LIMIT 1',
-            ['id' => $documentId]
-        );
+        $label = $this->entryQuery(HistoryFilter::create(documentId: $documentId, includeTechnical: true)->withHiddenSites($hiddenSiteIds))
+            ->select('e.document_label')
+            ->andWhere('e.document_label IS NOT NULL')
+            ->orderBy('e.sequence_number', 'DESC')
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
         return $label === false ? null : $label;
     }
 
@@ -146,6 +165,13 @@ final readonly class HistoryFinder implements ProjectionStateInterface
         }
         if ($filter->dimension !== null) {
             $query->andWhere('e.dimensions LIKE :dimension')->setParameter('dimension', '%"' . $filter->dimension . '"%');
+        }
+        if ($filter->siteId !== null) {
+            $query->andWhere('e.site_id = :siteId')->setParameter('siteId', $filter->siteId);
+        }
+        if ($filter->hiddenSiteIds !== []) {
+            $query->andWhere('(e.site_id IS NULL OR e.site_id NOT IN (:hiddenSiteIds))')
+                ->setParameter('hiddenSiteIds', $filter->hiddenSiteIds, ArrayParameterType::STRING);
         }
         if ($filter->documentId !== null) {
             $query->andWhere('e.document_id = :documentId')->setParameter('documentId', $filter->documentId);

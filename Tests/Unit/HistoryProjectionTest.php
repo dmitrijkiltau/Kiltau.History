@@ -23,6 +23,7 @@ use Neos\ContentRepository\Core\Feature\NodeReferencing\Event\NodeReferencesWere
 use Neos\ContentRepository\Core\Feature\NodeRemoval\Event\NodeAggregateWasRemoved;
 use Neos\ContentRepository\Core\Feature\NodeTypeChange\Event\NodeAggregateTypeWasChanged;
 use Neos\ContentRepository\Core\Feature\NodeVariation\Event\NodePeerVariantWasCreated;
+use Neos\ContentRepository\Core\Feature\RootNodeCreation\Event\RootNodeAggregateWithNodeWasCreated;
 use Neos\ContentRepository\Core\Feature\SubtreeTagging\Event\SubtreeWasTagged;
 use Neos\ContentRepository\Core\Feature\SubtreeTagging\Event\SubtreeWasUntagged;
 use Neos\ContentRepository\Core\Feature\WorkspacePublication\Event\WorkspaceWasPublished;
@@ -288,6 +289,47 @@ final class HistoryProjectionTest extends TestCase
     }
 
     #[Test]
+    public function changesBelongToTheSiteTheyWereMadeIn(): void
+    {
+        $this->createSites('first', 'second');
+        $this->create('about', parent: 'first', title: 'About', correlation: 'one');
+        $this->create('text', parent: 'about', type: 'Test:Text', correlation: 'text');
+        $this->create('contact', parent: 'second', title: 'Contact', correlation: 'two');
+
+        self::assertSame('first', $this->entries('create-first')[0]->siteId);
+        self::assertSame('first', $this->entries('text')[0]->siteId);
+        self::assertSame('second', $this->entries('two')[0]->siteId);
+        self::assertNull($this->entries('create-sites', technical: true)[0]->siteId);
+        self::assertEqualsCanonicalizing(['first', 'second'], $this->finder->findSiteIds());
+        self::assertSame(3, $this->finder->countChangesets(HistoryFilter::create(siteId: 'first')));
+
+        $this->move('text', 'contact', 'move');
+        self::assertSame('second', $this->entries('move')[0]->siteId);
+    }
+
+    #[Test]
+    public function hiddenSitesLeaveNoTrace(): void
+    {
+        $this->createSites('first', 'second');
+        $this->create('open', parent: 'first', title: 'Open', correlation: 'publish', user: 'jane');
+        $this->create('secret', parent: 'second', title: 'Secret', correlation: 'publish', user: 'john');
+        $this->create('plan', parent: 'second', title: 'Plan', correlation: 'other', user: 'john');
+        $this->publish('publish', user: 'jane', source: 'review');
+
+        $filter = HistoryFilter::create()->withHiddenSites(['second']);
+        self::assertSame(['publish', 'create-first'], array_map(static fn ($changeset) => $changeset->id, $this->finder->findChangesets($filter, 10, 0)));
+        self::assertSame(2, $this->finder->countChangesets($filter));
+        self::assertSame(['open'], array_map(static fn ($document) => $document->id, $this->finder->findDocuments(['publish'], $filter)['publish']));
+        self::assertCount(1, $this->finder->findEntries('publish', $filter));
+        self::assertSame([], $this->finder->findEntries('other', $filter));
+        self::assertSame(['jane'], $this->finder->findPersonIds(['second']));
+        self::assertNull($this->finder->findLatestDocumentLabel('secret', ['second']));
+        self::assertSame('Secret', $this->finder->findLatestDocumentLabel('secret'));
+        self::assertSame(0, $this->finder->countChangesets(HistoryFilter::create(siteId: 'second')->withHiddenSites(['second'])));
+        self::assertArrayNotHasKey('hiddenSiteIds', $filter->toArguments());
+    }
+
+    #[Test]
     public function editsThatCancelOutDisappearWhenMerged(): void
     {
         $this->create('home', title: 'Home');
@@ -327,6 +369,19 @@ final class HistoryProjectionTest extends TestCase
         $this->setProperties('home', ['title' => 'B'], 'publish', user: 'john');
 
         self::assertCount(2, EntryMerger::merge($this->entries('publish')));
+    }
+
+    private function createSites(string ...$siteIds): void
+    {
+        $this->apply(RootNodeAggregateWithNodeWasCreated::fromArray([
+            ...$this->node('sites'),
+            'nodeTypeName' => 'Neos.Neos:Sites',
+            'coveredDimensionSpacePoints' => [self::EN],
+            'nodeAggregateClassification' => 'root',
+        ]), 'create-sites');
+        foreach ($siteIds as $siteId) {
+            $this->create($siteId, parent: 'sites', title: ucfirst($siteId));
+        }
     }
 
     private function filter(): HistoryFilter
