@@ -6,8 +6,10 @@ namespace Kiltau\History\Tests\Unit;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Kiltau\History\Domain\Change;
 use Kiltau\History\Domain\ChangeType;
 use Kiltau\History\Domain\Cursor;
+use Kiltau\History\Domain\DroppedValues;
 use Kiltau\History\Domain\Entry;
 use Kiltau\History\Domain\EntryKind;
 use Kiltau\History\Domain\EntryMerger;
@@ -249,6 +251,27 @@ final class HistoryProjectionTest extends TestCase
         self::assertSame('Test:Document.Folder', $entry->changes[0]->after);
         self::assertSame('home', $entry->documentId);
         self::assertSame([self::EN], array_values($entry->dimensions));
+    }
+
+    #[Test]
+    public function onlyValuesLostWithTheOldTypeAreDropped(): void
+    {
+        $image = ['value' => 'a', 'type' => 'string'];
+        $changes = [
+            new Change(ChangeType::Property, 'image', $image, null),
+            // of both types
+            new Change(ChangeType::Property, 'ratio', ['value' => '4-3', 'type' => 'string'], null),
+            // added by the new type
+            new Change(ChangeType::Property, 'source', null, ['value' => 'local', 'type' => 'string']),
+            // was never set
+            new Change(ChangeType::Property, 'width', null, null),
+            new Change(ChangeType::Reference, 'link', ['home'], []),
+        ];
+
+        self::assertSame(
+            ['image' => $image],
+            DroppedValues::of($changes, ['image', 'ratio', 'width', 'link'], ['ratio', 'source'])
+        );
     }
 
     #[Test]

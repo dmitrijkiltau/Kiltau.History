@@ -13,7 +13,7 @@ It adds *Management → History* to the backend. Showing the history only reads.
 - Filters for date range, person, site, language and page, and shortcuts to recently changed pages
 - Technical changes, such as automatically created content, are hidden by default
 - Repeated edits within one publish are merged, and edits that cancel each other out are left out
-- Restore the old value of a property or reference into your workspace, to check and publish it as usual
+- Restore the old value of a property or reference, or the old type of a content element, into your workspace, to check and publish it as usual
 - A button in the toolbar of the page editor opens the history of the current page
 - English and German
 
@@ -80,7 +80,19 @@ Nothing is restored if
 - your workspace differs from the live site in this value, so that an unpublished change is not overwritten
 - the content no longer exists, or the old value refers to a file or page that no longer exists
 
-Only changed values can be restored: not moves, deletions, hiding or changes of the node type. References that have properties of their own are left out, because the history does not record these.
+### Node types
+
+*Restore* on a type change gives the content element its old type again, and writes back the values that were lost because the new type does not have them. Values that only the new type has are removed, as with any change of the type.
+
+It is also refused if
+
+- your workspace differs from the live site in the type, or in a value that only the new type has
+- the old type is not allowed in this place any more
+- the content has child elements that the old type does not allow
+
+Child content that a type change has hidden stays hidden. If a file that was lost with the type has since been deleted, the type and the other values are restored without it.
+
+Moves, deletions and hiding cannot be restored. References that have properties of their own are left out, because the history does not record these.
 
 ## Limits
 

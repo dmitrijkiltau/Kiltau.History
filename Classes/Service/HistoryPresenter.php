@@ -258,11 +258,28 @@ class HistoryPresenter
             }
             foreach ($entry->changes as $change) {
                 if ($change->key() === $changeKey) {
-                    return $this->restorer->restore($contentRepository, $liveNodes, $entry, $change);
+                    $edits = $change->type === ChangeType::NodeType ? $this->editsAlongWith($contentRepository, $liveNodes, $entry) : [];
+                    return $this->restorer->restore($contentRepository, $liveNodes, $entry, $change, $edits);
                 }
             }
         }
         return RestoreResult::NotRestorable;
+    }
+
+    /**
+     * The edits of the same node in the same changeset, in all dimensions: a type change applies to every one of them
+     *
+     * @return list<Entry>
+     */
+    private function editsAlongWith(ContentRepository $contentRepository, LiveNodes $liveNodes, Entry $typeChange): array
+    {
+        $entries = EntryMerger::merge($contentRepository->projectionState(HistoryFinder::class)->findEntries($typeChange->changesetId, HistoryFilter::create()));
+        return array_values(array_filter(
+            $entries,
+            static fn (Entry $entry) => $entry->kind === EntryKind::Changed
+                && $entry->nodeAggregateId === $typeChange->nodeAggregateId
+                && $liveNodes->visibility($entry->nodeAggregateId, array_keys($entry->dimensions)) === NodeVisibility::Everything
+        ));
     }
 
     public function documentLabel(LiveNodes $liveNodes, ?string $documentId, ?string $label): string

@@ -256,6 +256,15 @@
       <trans-unit id="restore.restored" xml:space="preserve">
         <source>Restored in your workspace. Publish it to make it live.</source>
       </trans-unit>
+      <trans-unit id="restore.restoredPartly" xml:space="preserve">
+        <source>Restored in your workspace, except for files that have since been deleted. Check the content, then publish it.</source>
+      </trans-unit>
+      <trans-unit id="restore.typeNotAllowed" xml:space="preserve">
+        <source>Not restored: the old type is not allowed here any more.</source>
+      </trans-unit>
+      <trans-unit id="restore.contentNotAllowed" xml:space="preserve">
+        <source>Not restored: this content contains elements that the old type does not allow. Move or delete them first.</source>
+      </trans-unit>
       <trans-unit id="restore.alreadyRestored" xml:space="preserve">
         <source>Your workspace already has this value.</source>
       </trans-unit>

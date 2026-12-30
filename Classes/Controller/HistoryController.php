@@ -192,7 +192,7 @@ class HistoryController extends AbstractModuleController
         $result = $this->presenter->restore($contentRepository, $liveNodes, $filter, $changeset, $entry, $change);
         $this->view->assignMultiple([
             'result' => $result->value,
-            'isRestored' => $result === RestoreResult::Restored,
+            'isRestored' => in_array($result, [RestoreResult::Restored, RestoreResult::RestoredPartly], true),
         ]);
     }
 
