@@ -91,6 +91,48 @@ class Restorer
     }
 
     /**
+     * What the user sees as their current content, to tell whether there is anything to restore. Only reads: restoring
+     * creates a missing workspace and updates an outdated one without changes, so live stands in for both.
+     */
+    public function currentContentGraph(ContentRepository $contentRepository): ContentGraphInterface
+    {
+        $workspaceName = WorkspaceName::forLive();
+        $user = $this->userService->getCurrentUser();
+        if ($user !== null) {
+            try {
+                $workspace = $this->workspaceService->getPersonalWorkspaceForUser($contentRepository->id, $user->getId());
+                if ($workspace->status !== WorkspaceStatus::OUTDATED || $workspace->hasPublishableChanges()) {
+                    $workspaceName = $workspace->workspaceName;
+                }
+            } catch (\RuntimeException) {
+                // the user has no workspace yet
+            }
+        }
+        return $contentRepository->getContentGraph($workspaceName);
+    }
+
+    /**
+     * Whether the content already has the old value or type of a change
+     */
+    public function isRestored(ContentRepository $contentRepository, ContentGraphInterface $contentGraph, Entry $entry, Change $change): bool
+    {
+        $nodeAggregate = $contentGraph->findNodeAggregateById(NodeAggregateId::fromString((string)$entry->nodeAggregateId));
+        $node = $this->nodeOfEntry($nodeAggregate, $entry);
+        return $node !== null
+            && !$node->tags->contain(NeosSubtreeTag::removed())
+            && $this->hasOldValue($contentRepository, $node, $change);
+    }
+
+    private function hasOldValue(ContentRepository $contentRepository, Node $node, Change $change): bool
+    {
+        if ($change->type === ChangeType::NodeType) {
+            return $node->nodeTypeName->value === $change->before;
+        }
+        $current = $this->value($contentRepository, $node, $change);
+        return !(new Change($change->type, $change->name, $current, $change->before))->hasEffect();
+    }
+
+    /**
      * @param list<Entry> $edits for a type change, the edits of the node made along with it
      */
     public function restore(ContentRepository $contentRepository, LiveNodes $liveNodes, Entry $entry, Change $change, array $edits = []): RestoreResult
@@ -123,10 +165,10 @@ class Restorer
             return RestoreResult::NodeMissing;
         }
 
-        $current = $this->value($contentRepository, $node, $change);
-        if (!(new Change($change->type, $change->name, $current, $change->before))->hasEffect()) {
+        if ($this->hasOldValue($contentRepository, $node, $change)) {
             return RestoreResult::AlreadyRestored;
         }
+        $current = $this->value($contentRepository, $node, $change);
         $live = $this->value($contentRepository, $liveNode, $change);
         if ((new Change($change->type, $change->name, $current, $live))->hasEffect()) {
             return RestoreResult::HasOwnChange;
@@ -161,7 +203,7 @@ class Restorer
         }
 
         $previousTypeName = NodeTypeName::fromString($change->before);
-        if ($node->nodeTypeName->equals($previousTypeName)) {
+        if ($this->hasOldValue($contentRepository, $node, $change)) {
             return RestoreResult::AlreadyRestored;
         }
         if (!$node->nodeTypeName->equals($liveNode->nodeTypeName)) {

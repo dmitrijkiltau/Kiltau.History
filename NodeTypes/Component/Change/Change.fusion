@@ -16,9 +16,9 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
             <Neos.Neos:ImageTag @if={props.change.imageBefore} asset={props.change.imageBefore} maximumWidth="400" maximumHeight="300"/>
             {props.change.imageBefore ? '' : (props.change.isImageBeforeDeleted ? private.deleted : private.empty)}
             <Kiltau.History:Component.RestoreButton
-              @if={props.change.restoreArguments || props.change.isRestoreBlocked}
+              @if={props.change.restoreArguments || props.change.restoreBlockedReason}
               arguments={props.change.restoreArguments}
-              isBlocked={props.change.isRestoreBlocked}
+              blockedReason={props.change.restoreBlockedReason}
             />
           </td>
           <td>
@@ -39,9 +39,9 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
             <td>
               {block.before || (iterator.isFirst && iterator.isLast ? private.empty : '')}
               <Kiltau.History:Component.RestoreButton
-                @if={iterator.isFirst && (props.change.restoreArguments || props.change.isRestoreBlocked)}
+                @if={iterator.isFirst && (props.change.restoreArguments || props.change.restoreBlockedReason)}
                 arguments={props.change.restoreArguments}
-                isBlocked={props.change.isRestoreBlocked}
+                blockedReason={props.change.restoreBlockedReason}
               />
             </td>
             <td>{block.after || (iterator.isFirst && iterator.isLast ? private.empty : '')}</td>

@@ -24,8 +24,8 @@ final readonly class ChangeItem
         public ?ImageInterface $imageAfter = null,
         /** Arguments to restore the old value, NULL if it cannot be restored */
         public ?array $restoreArguments = null,
-        /** The old value could be restored if its file still existed */
-        public bool $isRestoreBlocked = false,
+        /** Message id saying why the restore button is disabled, NULL if it is not */
+        public ?string $restoreBlockedReason = null,
         public bool $isImageBeforeDeleted = false,
         public bool $isImageAfterDeleted = false,
     ) {
@@ -39,8 +39,8 @@ final readonly class ChangeItem
         return new self(...array_merge(get_object_vars($this), ['restoreArguments' => $restoreArguments]));
     }
 
-    public function withRestoreBlocked(): self
+    public function withRestoreBlocked(string $reason): self
     {
-        return new self(...array_merge(get_object_vars($this), ['isRestoreBlocked' => true]));
+        return new self(...array_merge(get_object_vars($this), ['restoreBlockedReason' => $reason]));
     }
 }

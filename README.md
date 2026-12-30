@@ -75,6 +75,8 @@ Within the module:
 
 *Restore* puts the value from before a change into your personal workspace. It needs the same permissions as editing the content by hand. If your workspace has no changes and is behind the live site, it is updated first.
 
+The button is disabled if the content already has the old value or type, or if the old file has been deleted. Hovering it says which. This is checked when the entry is opened.
+
 Nothing is restored if
 
 - your workspace differs from the live site in this value, so that an unpublished change is not overwritten

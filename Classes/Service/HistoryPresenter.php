@@ -19,6 +19,7 @@ use Kiltau\History\ViewModel\DocumentItem;
 use Kiltau\History\ViewModel\DocumentSummary;
 use Kiltau\History\ViewModel\EntryItem;
 use Neos\ContentRepository\Core\ContentRepository;
+use Neos\ContentRepository\Core\Projection\ContentGraph\ContentGraphInterface;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAddress;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\Flow\Annotations as Flow;
@@ -302,17 +303,18 @@ class HistoryPresenter
             $latestLabel = $entry->documentLabel ?? $latestLabel;
         }
         $node = $documentId === null ? null : $liveNodes->findReadable($documentId, array_keys($entries[0]->dimensions));
+        $currentContent = $this->restorer->currentContentGraph($contentRepository);
         return new DocumentItem(
             label: $this->documentLabel($liveNodes, $documentId, $latestLabel),
             icon: $node === null ? 'file' : $this->icon($contentRepository, $node->nodeTypeName->value),
             nodeAddress: $node === null ? null : NodeAddress::fromNode($node)->toJson(),
             // the history of a page is only useful in full
             historyArguments: $documentId === null || $filter->documentId !== null ? [] : HistoryFilter::create()->withDocument($documentId)->toArguments(),
-            entries: array_map(fn (Entry $entry) => $this->entry($contentRepository, $liveNodes, $filter, $entry), $entries),
+            entries: array_map(fn (Entry $entry) => $this->entry($contentRepository, $liveNodes, $currentContent, $filter, $entry), $entries),
         );
     }
 
-    private function entry(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, Entry $entry): EntryItem
+    private function entry(ContentRepository $contentRepository, LiveNodes $liveNodes, ContentGraphInterface $currentContent, HistoryFilter $filter, Entry $entry): EntryItem
     {
         $visibility = $liveNodes->visibility($entry->nodeAggregateId, array_keys($entry->dimensions));
         $changes = [];
@@ -321,7 +323,8 @@ class HistoryPresenter
                 $item = $this->changeRenderer->render($change, $entry->nodeTypeName, $contentRepository, $liveNodes);
                 $changes[] = match (true) {
                     !$this->restorer->canRestore($contentRepository, $liveNodes, $entry, $change) => $item,
-                    $change->type === ChangeType::Property && $this->changeRenderer->isDeletedAsset($change->before) => $item->withRestoreBlocked(),
+                    $this->restorer->isRestored($contentRepository, $currentContent, $entry, $change) => $item->withRestoreBlocked('restore.alreadyRestored'),
+                    $change->type === ChangeType::Property && $this->changeRenderer->isDeletedAsset($change->before) => $item->withRestoreBlocked('restore.fileDeleted'),
                     default => $item->withRestoreArguments([
                         'changeset' => $entry->changesetId,
                         'entry' => $entry->sequenceNumber,
