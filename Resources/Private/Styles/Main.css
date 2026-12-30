@@ -17,12 +17,26 @@
 }
 
 .history-sidebar {
+  /* where the text of a choice starts, behind its marker */
+  --text-inset: calc(3px + var(--spacing-Half));
+  --group-gap: calc(var(--spacing-Full) + var(--spacing-Half));
+
   position: sticky;
   /* below the top bar of the backend */
   top: calc(var(--unit) + var(--spacing-Full));
   align-self: start;
   max-height: calc(100vh - 2 * var(--unit) - 2 * var(--spacing-Full));
   overflow-y: auto;
+  /* keeps the scrollbar off the content, which stays as wide with and without it */
+  padding-right: var(--spacing-Half);
+  scrollbar-gutter: stable;
+}
+
+/* the one of the backend has a light track, which looks like the thumb in here */
+.history-sidebar,
+.history-facet__options {
+  scrollbar-width: thin;
+  scrollbar-color: #5b5b5b transparent;
 }
 
 .neos.neos-module .history-filter {
@@ -32,6 +46,7 @@
     box-sizing: border-box;
     width: 100%;
     margin: 0;
+    padding-left: var(--text-inset);
     color-scheme: dark;
   }
 
@@ -44,15 +59,17 @@
 }
 
 .neos.neos-module .history-facet {
-  margin: 0 0 var(--spacing-Full);
+  /* fieldsets don't shrink below their content, so long names would not be cut off */
+  min-width: 0;
+  margin: 0 0 var(--group-gap);
   padding: 0;
   border: 0;
 
   legend,
   h2 {
     width: auto;
-    margin: 0 0 var(--spacing-Quarter);
-    padding: 0;
+    margin: 0 0 var(--spacing-Half);
+    padding: 0 0 0 var(--text-inset);
     border: 0;
     color: var(--textSubtleLight);
     font-size: 12px;
@@ -112,7 +129,7 @@
 }
 
 .neos.neos-module .history-recent {
-  margin-top: var(--spacing-Full);
+  margin-top: var(--group-gap);
 }
 
 .neos.neos-module .history-facet__options {
@@ -120,12 +137,15 @@
   overflow-y: auto;
 }
 
-.neos.neos-module .history-date {
+/* has to outweigh the margin of the labels in a facet */
+.neos.neos-module .history-facet .history-date {
   display: block;
-  margin-top: var(--spacing-Half);
+  margin-top: calc(var(--spacing-Half) + var(--spacing-Quarter));
 
   > span {
     display: block;
+    margin-bottom: var(--spacing-Quarter);
+    padding-left: var(--text-inset);
     color: var(--textSubtleLight);
   }
 }
@@ -499,6 +519,8 @@
     display: none;
     position: static;
     max-height: none;
+    padding-right: 0;
+    scrollbar-gutter: auto;
   }
 
   .history-sidebar--open {
