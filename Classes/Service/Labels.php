@@ -7,6 +7,7 @@ namespace Kiltau\History\Service;
 use Neos\ContentRepository\Core\ContentRepository;
 use Neos\ContentRepository\Core\Dimension\ContentDimensionId;
 use Neos\ContentRepository\Core\NodeType\NodeType;
+use Neos\ContentRepository\Core\NodeType\NodeTypeManager;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\I18n\Cldr\Reader\DatesReader;
 use Neos\Flow\I18n\EelHelper\TranslationHelper;
@@ -90,10 +91,20 @@ class Labels
     /**
      * @param 'properties'|'references' $section
      */
-    public function property(?NodeType $nodeType, string $section, string $name): string
+    public function property(NodeTypeManager $nodeTypeManager, ?NodeType $nodeType, string $section, string $name): string
+    {
+        $label = $this->configuredPropertyLabel($nodeType, $section, $name);
+        // some page types have a property without labelling it, like "noindex" of shortcuts
+        if ($label === null && $nodeType?->isOfType('Neos.Neos:Document')) {
+            $label = $this->configuredPropertyLabel($nodeTypeManager->getNodeType('Neos.Neos:Document'), $section, $name);
+        }
+        return $label === null ? $name : $this->translateConfigured($label);
+    }
+
+    private function configuredPropertyLabel(?NodeType $nodeType, string $section, string $name): ?string
     {
         $label = $nodeType?->getConfiguration($section . '.' . $name . '.ui.label');
-        return is_string($label) && $label !== '' ? $this->translateConfigured($label) : $name;
+        return is_string($label) && $label !== '' ? $label : null;
     }
 
     /**

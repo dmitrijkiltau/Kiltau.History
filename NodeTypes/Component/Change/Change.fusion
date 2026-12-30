@@ -4,6 +4,8 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
 
   @private.empty = ${'<span class="history-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.History') + '</span>'}
 
+  @private.deleted = ${'<span class="history-subtle">' + I18n.translate('value.deletedAsset', null, [], 'Main', 'Kiltau.History') + '</span>'}
+
   renderer = Neos.Fusion:Case {
     images {
       condition = ${props.change.imageBefore || props.change.imageAfter}
@@ -12,12 +14,16 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
           <th scope="row">{String.htmlSpecialChars(props.change.label)}</th>
           <td>
             <Neos.Neos:ImageTag @if={props.change.imageBefore} asset={props.change.imageBefore} maximumWidth="400" maximumHeight="300"/>
-            {props.change.imageBefore ? '' : private.empty}
-            <Kiltau.History:Component.RestoreButton @if={props.change.restoreArguments} arguments={props.change.restoreArguments}/>
+            {props.change.imageBefore ? '' : (props.change.isImageBeforeDeleted ? private.deleted : private.empty)}
+            <Kiltau.History:Component.RestoreButton
+              @if={props.change.restoreArguments || props.change.isRestoreBlocked}
+              arguments={props.change.restoreArguments}
+              isBlocked={props.change.isRestoreBlocked}
+            />
           </td>
           <td>
             <Neos.Neos:ImageTag @if={props.change.imageAfter} asset={props.change.imageAfter} maximumWidth="400" maximumHeight="300"/>
-            {props.change.imageAfter ? '' : private.empty}
+            {props.change.imageAfter ? '' : (props.change.isImageAfterDeleted ? private.deleted : private.empty)}
           </td>
         </tr>
       `
@@ -32,7 +38,11 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
             <th scope="row">{iterator.isFirst ? String.htmlSpecialChars(props.change.label) : ''}</th>
             <td>
               {block.before || (iterator.isFirst && iterator.isLast ? private.empty : '')}
-              <Kiltau.History:Component.RestoreButton @if={iterator.isFirst && props.change.restoreArguments} arguments={props.change.restoreArguments}/>
+              <Kiltau.History:Component.RestoreButton
+                @if={iterator.isFirst && (props.change.restoreArguments || props.change.isRestoreBlocked)}
+                arguments={props.change.restoreArguments}
+                isBlocked={props.change.isRestoreBlocked}
+              />
             </td>
             <td>{block.after || (iterator.isFirst && iterator.isLast ? private.empty : '')}</td>
           </tr>

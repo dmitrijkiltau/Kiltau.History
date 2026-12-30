@@ -6,6 +6,7 @@ namespace Kiltau\History\Service;
 
 use Kiltau\History\Domain\ChangedDocument;
 use Kiltau\History\Domain\Changeset;
+use Kiltau\History\Domain\ChangeType;
 use Kiltau\History\Domain\Cursor;
 use Kiltau\History\Domain\Entry;
 use Kiltau\History\Domain\EntryKind;
@@ -199,7 +200,7 @@ class HistoryPresenter
             }
             $nodeType = $entry->nodeTypeName === null ? null : $contentRepository->getNodeTypeManager()->getNodeType($entry->nodeTypeName);
             foreach ($entry->changes as $change) {
-                $properties[] = $this->changeRenderer->label($change, $nodeType);
+                $properties[] = $this->changeRenderer->label($change, $nodeType, $contentRepository);
             }
         }
         $properties = array_values(array_unique($properties));
@@ -301,14 +302,16 @@ class HistoryPresenter
         if ($visibility === NodeVisibility::Everything) {
             foreach ($entry->changes as $change) {
                 $item = $this->changeRenderer->render($change, $entry->nodeTypeName, $contentRepository, $liveNodes);
-                $changes[] = $this->restorer->canRestore($contentRepository, $liveNodes, $entry, $change)
-                    ? $item->withRestoreArguments([
+                $changes[] = match (true) {
+                    !$this->restorer->canRestore($contentRepository, $liveNodes, $entry, $change) => $item,
+                    $change->type === ChangeType::Property && $this->changeRenderer->isDeletedAsset($change->before) => $item->withRestoreBlocked(),
+                    default => $item->withRestoreArguments([
                         'changeset' => $entry->changesetId,
                         'entry' => $entry->sequenceNumber,
                         'change' => $change->key(),
                         ...$filter->toArguments(),
-                    ])
-                    : $item;
+                    ]),
+                };
             }
         }
         $nodeTypeLabel = $this->labels->nodeType($contentRepository, $entry->nodeTypeName);

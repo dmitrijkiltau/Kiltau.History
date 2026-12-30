@@ -3,6 +3,8 @@
 #
 prototype(Kiltau.History:Component.RestoreButton) < prototype(Neos.Fusion:Component) {
   arguments = null
+  /// the button is disabled, because the old file was deleted
+  isBlocked = false
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
@@ -17,6 +19,14 @@ prototype(Kiltau.History:Component.RestoreButton) < prototype(Neos.Fusion:Compon
   renderer = afx`
     <div class="history-restore">
       <Neos.Workspace.Ui:Component.Button
+        @if={props.isBlocked}
+        label={private.i18n.id('restore.button').translate()}
+        icon="undo"
+        disabled={true}
+        attributes.title={private.i18n.id('restore.fileDeleted').translate()}
+      />
+      <Neos.Workspace.Ui:Component.Button
+        @if={!props.isBlocked}
         label={private.i18n.id('restore.button').translate()}
         icon="undo"
         attributes.title={private.i18n.id('restore.title').translate()}

@@ -33,7 +33,7 @@ class ChangeRenderer
     public function render(Change $change, ?string $nodeTypeName, ContentRepository $contentRepository, LiveNodes $liveNodes): ChangeItem
     {
         $nodeType = $nodeTypeName === null ? null : $contentRepository->getNodeTypeManager()->getNodeType($nodeTypeName);
-        $label = $this->label($change, $nodeType);
+        $label = $this->label($change, $nodeType, $contentRepository);
 
         if ($change->type === ChangeType::Property) {
             $before = $this->findAsset($change->before);
@@ -43,7 +43,9 @@ class ChangeRenderer
                     $label,
                     [],
                     $before instanceof ImageInterface ? $before : null,
-                    $after instanceof ImageInterface ? $after : null
+                    $after instanceof ImageInterface ? $after : null,
+                    isImageBeforeDeleted: $this->isDeletedAsset($change->before),
+                    isImageAfterDeleted: $this->isDeletedAsset($change->after),
                 );
             }
         }
@@ -70,11 +72,12 @@ class ChangeRenderer
     /**
      * What was changed, without its values
      */
-    public function label(Change $change, ?NodeType $nodeType): string
+    public function label(Change $change, ?NodeType $nodeType, ContentRepository $contentRepository): string
     {
+        $nodeTypeManager = $contentRepository->getNodeTypeManager();
         return match ($change->type) {
-            ChangeType::Property => $this->labels->property($nodeType, 'properties', $change->name),
-            ChangeType::Reference => $this->labels->property($nodeType, 'references', $change->name),
+            ChangeType::Property => $this->labels->property($nodeTypeManager, $nodeType, 'properties', $change->name),
+            ChangeType::Reference => $this->labels->property($nodeTypeManager, $nodeType, 'references', $change->name),
             default => $this->labels->translate('change.' . $change->type->value),
         };
     }
@@ -84,8 +87,12 @@ class ChangeRenderer
         if (is_bool($value)) {
             return $this->labels->translate($value ? 'value.yes' : 'value.no');
         }
-        if (is_string($value) && is_array($options) && is_string($options[$value]['label'] ?? null)) {
-            return $this->labels->translateConfigured($options[$value]['label']);
+        // options shown as icons only have a description
+        $optionLabel = is_string($value) && is_array($options)
+            ? $options[$value]['label'] ?? $options[$value]['description'] ?? null
+            : null;
+        if (is_string($optionLabel)) {
+            return $this->labels->translateConfigured($optionLabel);
         }
         if (is_string($value)) {
             return $this->formatText($value, $liveNodes);
@@ -150,6 +157,29 @@ class ChangeRenderer
             return $this->labels->translate('value.deletedAsset');
         }
         return $asset->getTitle() ?: $asset->getResource()->getFilename();
+    }
+
+    /**
+     * Whether a property value refers to a file that no longer exists, also as one of several
+     *
+     * @param array{value: mixed, type: string}|null $property
+     */
+    public function isDeletedAsset(?array $property): bool
+    {
+        $value = $property['value'] ?? null;
+        if (!is_array($value)) {
+            return false;
+        }
+        if (isset($value['__identifier'])) {
+            $className = $value['__flow_object_type'] ?? null;
+            return is_string($className) && is_a($className, AssetInterface::class, true) && $this->findAsset($property) === null;
+        }
+        foreach ($value as $item) {
+            if ($this->isDeletedAsset(['value' => $item, 'type' => $property['type'] ?? ''])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private function findAsset(mixed $property): ?AssetInterface

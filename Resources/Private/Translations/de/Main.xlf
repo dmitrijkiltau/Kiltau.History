@@ -397,6 +397,10 @@
         <source>no net change</source>
         <target>keine Änderung im Ergebnis</target>
       </trans-unit>
+      <trans-unit id="restore.fileDeleted" xml:space="preserve">
+        <source>The old file was deleted, so it cannot be restored.</source>
+        <target>Die alte Datei wurde gelöscht und kann nicht wiederhergestellt werden.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

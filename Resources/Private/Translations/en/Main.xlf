@@ -313,6 +313,9 @@
       <trans-unit id="list.noNetChange" xml:space="preserve">
         <source>no net change</source>
       </trans-unit>
+      <trans-unit id="restore.fileDeleted" xml:space="preserve">
+        <source>The old file was deleted, so it cannot be restored.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

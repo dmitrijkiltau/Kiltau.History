@@ -24,6 +24,10 @@ final readonly class ChangeItem
         public ?ImageInterface $imageAfter = null,
         /** Arguments to restore the old value, NULL if it cannot be restored */
         public ?array $restoreArguments = null,
+        /** The old value could be restored if its file still existed */
+        public bool $isRestoreBlocked = false,
+        public bool $isImageBeforeDeleted = false,
+        public bool $isImageAfterDeleted = false,
     ) {
     }
 
@@ -33,5 +37,10 @@ final readonly class ChangeItem
     public function withRestoreArguments(array $restoreArguments): self
     {
         return new self(...array_merge(get_object_vars($this), ['restoreArguments' => $restoreArguments]));
+    }
+
+    public function withRestoreBlocked(): self
+    {
+        return new self(...array_merge(get_object_vars($this), ['isRestoreBlocked' => true]));
     }
 }
