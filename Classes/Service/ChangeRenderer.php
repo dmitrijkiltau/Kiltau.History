@@ -8,6 +8,7 @@ use Kiltau\History\Domain\Change;
 use Kiltau\History\Domain\ChangeType;
 use Kiltau\History\ViewModel\ChangeItem;
 use Neos\ContentRepository\Core\ContentRepository;
+use Neos\ContentRepository\Core\NodeType\NodeType;
 use Neos\Diff\Diff;
 use Neos\Diff\Renderer\Html\HtmlArrayRenderer;
 use Neos\Flow\Annotations as Flow;
@@ -32,11 +33,7 @@ class ChangeRenderer
     public function render(Change $change, ?string $nodeTypeName, ContentRepository $contentRepository, LiveNodes $liveNodes): ChangeItem
     {
         $nodeType = $nodeTypeName === null ? null : $contentRepository->getNodeTypeManager()->getNodeType($nodeTypeName);
-        $label = match ($change->type) {
-            ChangeType::Property => $this->labels->property($nodeType, 'properties', $change->name),
-            ChangeType::Reference => $this->labels->property($nodeType, 'references', $change->name),
-            default => $this->labels->translate('change.' . $change->type->value),
-        };
+        $label = $this->label($change, $nodeType);
 
         if ($change->type === ChangeType::Property) {
             $before = $this->findAsset($change->before);
@@ -68,6 +65,18 @@ class ChangeRenderer
             $label,
             $this->isText($change, $before, $after) ? $this->diff($before, $after) : $this->compare($before, $after)
         );
+    }
+
+    /**
+     * What was changed, without its values
+     */
+    public function label(Change $change, ?NodeType $nodeType): string
+    {
+        return match ($change->type) {
+            ChangeType::Property => $this->labels->property($nodeType, 'properties', $change->name),
+            ChangeType::Reference => $this->labels->property($nodeType, 'references', $change->name),
+            default => $this->labels->translate('change.' . $change->type->value),
+        };
     }
 
     private function formatProperty(mixed $value, mixed $options, LiveNodes $liveNodes): string

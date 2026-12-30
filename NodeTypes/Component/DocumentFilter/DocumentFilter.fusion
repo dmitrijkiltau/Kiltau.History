@@ -1,0 +1,37 @@
+##
+# Says that the list is restricted to one document
+#
+prototype(Kiltau.History:Component.DocumentFilter) < prototype(Neos.Fusion:Component) {
+  documentLabel = ''
+  /// array<string,string> the filter without the document
+  arguments = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    uri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+      arguments = ${props.arguments}
+    }
+  }
+
+  renderer = afx`
+    <p class="history-document-filter">
+      <Neos.Workspace.Ui:Component.Icon icon="filter"/>
+      <span>{String.htmlSpecialChars(private.i18n.id('filter.document').arguments([props.documentLabel]).translate())}</span>
+      <a
+        class="neos-button"
+        href={private.uri}
+        title={private.i18n.id('filter.document.remove').translate()}
+        aria-label={private.i18n.id('filter.document.remove').translate()}
+        hx-get={private.uri}
+        hx-target="#history-module-content"
+        hx-select="#history-module-content"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+      >
+        <Neos.Workspace.Ui:Component.Icon icon="times"/>
+      </a>
+    </p>
+  `
+}

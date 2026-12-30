@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kiltau\History\Controller;
 
+use Kiltau\History\Domain\Cursor;
 use Kiltau\History\Domain\HistoryFilter;
 use Kiltau\History\Domain\RestoreResult;
 use Kiltau\History\Projection\HistoryFinder;
@@ -27,8 +28,9 @@ use Neos\Neos\Security\Authorization\ContentRepositoryAuthorizationService;
 #[Flow\Scope('singleton')]
 class HistoryController extends AbstractModuleController
 {
-    private const int CHANGESETS_PER_PAGE = 20;
+    private const int CHANGESETS_PER_REQUEST = 20;
     private const int DOCUMENTS_PER_REQUEST = 20;
+    private const int RECENT_DOCUMENTS = 8;
 
     protected $defaultViewObjectName = FusionView::class;
 
@@ -60,7 +62,6 @@ class HistoryController extends AbstractModuleController
         ?string $from = null,
         ?string $to = null,
         bool $technical = false,
-        int $page = 1,
         ?string $site = null,
     ): void {
         $contentRepository = $this->contentRepository();
@@ -69,34 +70,63 @@ class HistoryController extends AbstractModuleController
         $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical, $site)
             ->withHiddenSites($sites['hidden']);
         $finder = $contentRepository->projectionState(HistoryFinder::class);
-        // within one site, naming it on every row says nothing
-        $showSites = count($sites['visible']) > 1 && $filter->siteId === null;
-
-        // the upper bound keeps the offset an integer
-        $page = min(max(1, $page), 1_000_000);
         $changesets = $this->presenter->changesets(
             $contentRepository,
             $liveNodes,
             $filter,
-            $showSites ? $sites['visible'] : [],
-            self::CHANGESETS_PER_PAGE,
-            ($page - 1) * self::CHANGESETS_PER_PAGE
+            $this->listedSites($sites['visible'], $filter),
+            self::CHANGESETS_PER_REQUEST,
         );
 
         $this->view->assignMultiple([
             'changesets' => $changesets['items'],
+            'olderArguments' => $this->olderArguments($changesets['next'], $filter),
             'filter' => $filter,
-            'filterArguments' => $filter->toArguments(),
+            'periods' => $this->periods($filter),
             'withoutDocumentArguments' => $filter->withoutDocument()->toArguments(),
             'documentLabel' => $filter->documentId === null
                 ? null
                 : $this->presenter->documentLabel($liveNodes, $filter->documentId, $finder->findLatestDocumentLabel($filter->documentId, $filter->hiddenSiteIds)),
+            'recentDocuments' => $this->presenter->recentDocuments($contentRepository, $liveNodes, $filter->hiddenSiteIds, self::RECENT_DOCUMENTS),
             'persons' => $this->personOptions($finder, $filter->hiddenSiteIds),
             'sites' => $sites['visible'],
-            'showSites' => $showSites,
             'dimensions' => $this->dimensionOptions($contentRepository),
-            'page' => $page,
-            'hasOlder' => $changesets['hasOlder'],
+        ]);
+    }
+
+    /**
+     * The changesets below those already listed, loaded by htmx when the end of the list comes into view
+     */
+    public function olderAction(
+        string $before,
+        ?string $person = null,
+        ?string $dimension = null,
+        ?string $document = null,
+        ?string $from = null,
+        ?string $to = null,
+        bool $technical = false,
+        ?string $site = null,
+    ): void {
+        $cursor = Cursor::fromString($before);
+        if ($cursor === null) {
+            $this->throwStatus(400);
+        }
+        $contentRepository = $this->contentRepository();
+        $liveNodes = $this->liveNodes($contentRepository);
+        $sites = $this->presenter->sites($contentRepository, $liveNodes);
+        $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical, $site)
+            ->withHiddenSites($sites['hidden']);
+        $changesets = $this->presenter->changesets(
+            $contentRepository,
+            $liveNodes,
+            $filter,
+            $this->listedSites($sites['visible'], $filter),
+            self::CHANGESETS_PER_REQUEST,
+            $cursor
+        );
+        $this->view->assignMultiple([
+            'changesets' => $changesets['items'],
+            'olderArguments' => $this->olderArguments($changesets['next'], $filter),
         ]);
     }
 
@@ -164,6 +194,45 @@ class HistoryController extends AbstractModuleController
             'result' => $result->value,
             'isRestored' => $result === RestoreResult::Restored,
         ]);
+    }
+
+    /**
+     * The names of the sites to show in the list. Within one site, naming it on every item says nothing.
+     *
+     * @param array<string,string> $visibleSites
+     * @return array<string,string>
+     */
+    private function listedSites(array $visibleSites, HistoryFilter $filter): array
+    {
+        return count($visibleSites) > 1 && $filter->siteId === null ? $visibleSites : [];
+    }
+
+    /**
+     * @return array<string,string> empty if there are no older changesets
+     */
+    private function olderArguments(?string $next, HistoryFilter $filter): array
+    {
+        return $next === null ? [] : ['before' => $next, ...$filter->toArguments()];
+    }
+
+    /**
+     * Shortcuts for the date range, each keeps the other filters
+     *
+     * @return list<array{key: string, arguments: array<string,string>, isActive: bool}>
+     */
+    private function periods(HistoryFilter $filter): array
+    {
+        $today = new \DateTimeImmutable('today');
+        $periods = [];
+        foreach (['all' => null, 'today' => 0, 'week' => 6, 'month' => 29] as $key => $days) {
+            $from = $days === null ? null : $today->modify('-' . $days . ' days')->format('Y-m-d');
+            $periods[] = [
+                'key' => $key,
+                'arguments' => $filter->withDates($from, null)->toArguments(),
+                'isActive' => $filter->from === $from && $filter->to === null,
+            ];
+        }
+        return $periods;
     }
 
     private function contentRepository(): ContentRepository

@@ -1,0 +1,12 @@
+prototype(Kiltau.History:Component.Timeline) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\ViewModel\ChangesetItem[]
+  changesets = ${[]}
+  /// array<string,string> empty if there are no older changesets
+  olderArguments = ${{}}
+
+  renderer = afx`
+    <ol class="history-timeline">
+      <Kiltau.History:Component.TimelineItems changesets={props.changesets} olderArguments={props.olderArguments}/>
+    </ol>
+  `
+}

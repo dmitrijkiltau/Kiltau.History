@@ -6,13 +6,16 @@ namespace Kiltau\History\Service;
 
 use Kiltau\History\Domain\ChangedDocument;
 use Kiltau\History\Domain\Changeset;
+use Kiltau\History\Domain\Cursor;
 use Kiltau\History\Domain\Entry;
+use Kiltau\History\Domain\EntryKind;
 use Kiltau\History\Domain\EntryMerger;
 use Kiltau\History\Domain\HistoryFilter;
 use Kiltau\History\Domain\RestoreResult;
 use Kiltau\History\Projection\HistoryFinder;
 use Kiltau\History\ViewModel\ChangesetItem;
 use Kiltau\History\ViewModel\DocumentItem;
+use Kiltau\History\ViewModel\DocumentSummary;
 use Kiltau\History\ViewModel\EntryItem;
 use Neos\ContentRepository\Core\ContentRepository;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAddress;
@@ -28,6 +31,25 @@ use Neos\Neos\Domain\Service\WorkspaceService;
 class HistoryPresenter
 {
     private const int DOCUMENTS_PER_CHANGESET = 3;
+    private const int PROPERTIES_PER_DOCUMENT = 3;
+
+    /** The kind that characterises a changeset is the first of these it contains */
+    private const array KINDS_BY_IMPORTANCE = [
+        EntryKind::Deleted,
+        EntryKind::Purged,
+        EntryKind::Created,
+        EntryKind::Translated,
+        EntryKind::Restored,
+        EntryKind::Moved,
+        EntryKind::Changed,
+        EntryKind::TypeChanged,
+        EntryKind::Renamed,
+        EntryKind::Shown,
+        EntryKind::Tagged,
+        EntryKind::Untagged,
+        EntryKind::Hidden,
+        EntryKind::Structure,
+    ];
 
     #[Flow\Inject]
     protected WorkspaceService $workspaceService;
@@ -70,19 +92,49 @@ class HistoryPresenter
 
     /**
      * @param array<string,string> $siteNames names by site node id, empty if the list shows no sites
-     * @return array{items: list<ChangesetItem>, hasOlder: bool}
+     * @param Cursor|null $before where the list shown so far ends
+     * @return array{items: list<ChangesetItem>, next: string|null} next is the cursor for the older changesets
      */
-    public function changesets(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, array $siteNames, int $limit, int $offset): array
+    public function changesets(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, array $siteNames, int $limit, ?Cursor $before = null): array
     {
         $finder = $contentRepository->projectionState(HistoryFinder::class);
         // one more than shown tells whether there are older ones, without counting all of them
-        $found = $finder->findChangesets($filter, $limit + 1, $offset);
+        $found = $finder->findChangesets($filter, $limit + 1, $before);
         $changesets = array_slice($found, 0, $limit);
-        $documents = $finder->findDocuments(array_map(static fn (Changeset $changeset) => $changeset->id, $changesets), $filter);
-        $items = array_map(function (Changeset $changeset) use ($contentRepository, $liveNodes, $filter, $siteNames, $documents) {
+        $ids = array_map(static fn (Changeset $changeset) => $changeset->id, $changesets);
+        $documents = $finder->findDocuments($ids, $filter);
+
+        $shownIds = [];
+        foreach ($documents as $changesetDocuments) {
+            foreach (array_slice($changesetDocuments, 0, self::DOCUMENTS_PER_CHANGESET) as $document) {
+                $shownIds[] = $document->id;
+            }
+        }
+        $entries = [];
+        foreach ($finder->findEntriesOfDocuments($ids, $shownIds, $filter) as $entry) {
+            $entries[$entry->changesetId][] = $entry;
+        }
+
+        $day = $before?->recordedAt->format('Y-m-d');
+        $items = [];
+        foreach ($changesets as $changeset) {
             $changesetDocuments = $documents[$changeset->id] ?? [];
             $firstDocuments = array_slice($changesetDocuments, 0, self::DOCUMENTS_PER_CHANGESET);
-            return new ChangesetItem(
+            // merged like the details, so that the list does not name changes that they leave out
+            $entriesByDocument = [];
+            foreach (EntryMerger::merge($entries[$changeset->id] ?? []) as $entry) {
+                $entriesByDocument[$entry->documentId ?? ''][] = $entry;
+            }
+            $kinds = [];
+            $summaries = [];
+            foreach ($firstDocuments as $document) {
+                $documentEntries = $entriesByDocument[$document->id ?? ''] ?? [];
+                array_push($kinds, ...array_map(static fn (Entry $entry) => $entry->kind, $documentEntries));
+                $summaries[] = $this->summary($contentRepository, $liveNodes, $document, $documentEntries);
+            }
+            $previousDay = $day;
+            $day = $changeset->recordedAt->format('Y-m-d');
+            $items[] = new ChangesetItem(
                 id: $changeset->id,
                 recordedAt: $changeset->recordedAt,
                 person: $this->labels->person($changeset->userId),
@@ -91,15 +143,85 @@ class HistoryPresenter
                     $siteNames,
                     array_flip(array_filter(array_map(static fn (ChangedDocument $document) => $document->siteId, $changesetDocuments)))
                 )),
-                documentLabels: array_map(
-                    fn (ChangedDocument $document) => $this->documentLabel($liveNodes, $document->id, $document->label),
-                    $firstDocuments
-                ),
+                documents: $summaries,
                 moreDocuments: count($changesetDocuments) - count($firstDocuments),
                 detailsArguments: ['changeset' => $changeset->id, ...$filter->toArguments()],
+                dayHeading: $day === $previousDay ? null : $this->labels->day($changeset->recordedAt),
+                tone: $this->tone($kinds),
             );
-        }, $changesets);
-        return ['items' => $items, 'hasOlder' => count($found) > $limit];
+        }
+
+        $last = $changesets[array_key_last($changesets) ?? 0] ?? null;
+        return [
+            'items' => $items,
+            'next' => count($found) > $limit && $last !== null
+                ? (new Cursor($last->recordedAt, $last->sequenceNumber))->toString()
+                : null,
+        ];
+    }
+
+    /**
+     * The documents of the latest changes, without those the user may not see
+     *
+     * @param list<string> $hiddenSiteIds
+     * @return list<array{label: string, arguments: array<string,string>, id: string}>
+     */
+    public function recentDocuments(ContentRepository $contentRepository, LiveNodes $liveNodes, array $hiddenSiteIds, int $limit): array
+    {
+        $documents = [];
+        foreach ($contentRepository->projectionState(HistoryFinder::class)->findRecentDocuments($hiddenSiteIds, $limit) as $document) {
+            if ($document->id === null || $liveNodes->visibility($document->id) === NodeVisibility::Nothing) {
+                continue;
+            }
+            $documents[] = [
+                'id' => $document->id,
+                'label' => $this->documentLabel($liveNodes, $document->id, $document->label),
+                'arguments' => HistoryFilter::create()->withDocument($document->id)->toArguments(),
+            ];
+        }
+        return $documents;
+    }
+
+    /**
+     * @param list<Entry> $entries merged entries of one document, empty if they cancelled each other out
+     */
+    private function summary(ContentRepository $contentRepository, LiveNodes $liveNodes, ChangedDocument $document, array $entries): DocumentSummary
+    {
+        $kinds = [];
+        $properties = [];
+        foreach ($entries as $entry) {
+            $kinds[$entry->kind->value] = ($kinds[$entry->kind->value] ?? 0) + 1;
+            // like the details, name what was changed only where its values may be seen
+            if ($entry->kind !== EntryKind::Changed
+                || $liveNodes->visibility($entry->nodeAggregateId, array_keys($entry->dimensions)) !== NodeVisibility::Everything
+            ) {
+                continue;
+            }
+            $nodeType = $entry->nodeTypeName === null ? null : $contentRepository->getNodeTypeManager()->getNodeType($entry->nodeTypeName);
+            foreach ($entry->changes as $change) {
+                $properties[] = $this->changeRenderer->label($change, $nodeType);
+            }
+        }
+        $properties = array_values(array_unique($properties));
+        return new DocumentSummary(
+            label: $this->documentLabel($liveNodes, $document->id, $document->label),
+            kinds: $kinds,
+            properties: array_slice($properties, 0, self::PROPERTIES_PER_DOCUMENT),
+            moreProperties: max(0, count($properties) - self::PROPERTIES_PER_DOCUMENT),
+        );
+    }
+
+    /**
+     * @param list<EntryKind> $kinds
+     */
+    private function tone(array $kinds): ?string
+    {
+        foreach (self::KINDS_BY_IMPORTANCE as $kind) {
+            if (in_array($kind, $kinds, true)) {
+                return $kind->value;
+            }
+        }
+        return null;
     }
 
     /**

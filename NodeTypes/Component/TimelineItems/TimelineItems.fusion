@@ -1,0 +1,16 @@
+##
+# The items of the timeline, also added to its end when older changesets are loaded
+#
+prototype(Kiltau.History:Component.TimelineItems) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\ViewModel\ChangesetItem[]
+  changesets = ${[]}
+  /// array<string,string>
+  olderArguments = ${{}}
+
+  renderer = afx`
+    <Neos.Fusion:Loop items={props.changesets} itemName="changeset">
+      <Kiltau.History:Component.TimelineItem changeset={changeset}/>
+    </Neos.Fusion:Loop>
+    <Kiltau.History:Component.LoadOlder @if={Array.length(props.olderArguments) > 0} arguments={props.olderArguments}/>
+  `
+}

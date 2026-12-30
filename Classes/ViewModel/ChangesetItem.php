@@ -11,7 +11,7 @@ final readonly class ChangesetItem
 {
     /**
      * @param list<string> $siteNames the sites that were changed
-     * @param list<string> $documentLabels the first few documents
+     * @param list<DocumentSummary> $documents the first few documents
      * @param array<string,string> $detailsArguments
      */
     public function __construct(
@@ -21,9 +21,13 @@ final readonly class ChangesetItem
         /** NULL if the live workspace was changed directly */
         public ?string $sourceWorkspace,
         public array $siteNames,
-        public array $documentLabels,
+        public array $documents,
         public int $moreDocuments,
         public array $detailsArguments,
+        /** Set for the first changeset of a day */
+        public ?string $dayHeading,
+        /** The most important kind of change, NULL if the changes cancelled each other out */
+        public ?string $tone,
     ) {
     }
 }

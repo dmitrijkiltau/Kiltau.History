@@ -1,0 +1,51 @@
+Kiltau.History.HistoryController.index = Neos.Fusion:Component {
+  /// \Kiltau\History\ViewModel\ChangesetItem[]
+  changesets = ${changesets}
+  /// \Kiltau\History\Domain\HistoryFilter
+  filter = ${filter}
+
+  i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+
+  renderer = afx`
+    <Neos.Workspace.Ui:Component.HTMXConfig/>
+    <Neos.Workspace.Ui:Component.Indicator/>
+    <section id="history-module-content" hx-indicator="#indicator">
+      <main class="neos-content neos-container-fluid">
+        <div class="history-layout">
+          <button type="button" class="neos-button history-sidebar-toggle" aria-expanded="false" aria-controls="history-sidebar">
+            <Neos.Workspace.Ui:Component.Icon icon="filter"/>
+            {props.i18n.id('filter.label').translate()}
+          </button>
+          <aside id="history-sidebar" class="history-sidebar">
+            <Kiltau.History:Component.Filter
+              filter={props.filter}
+              periods={periods}
+              sites={sites}
+              persons={persons}
+              dimensions={dimensions}
+            />
+            <Kiltau.History:Component.RecentDocuments documents={recentDocuments} activeId={props.filter.documentId}/>
+          </aside>
+          <div class="history-main">
+            <Kiltau.History:Component.DocumentFilter
+              @if={documentLabel}
+              documentLabel={documentLabel}
+              arguments={withoutDocumentArguments}
+            />
+            <div id="history-results">
+              <Kiltau.History:Component.Timeline
+                @if={Array.length(props.changesets) > 0}
+                changesets={props.changesets}
+                olderArguments={olderArguments}
+              />
+              <p @if={Array.length(props.changesets) == 0} class="history-empty" role="status">
+                {props.i18n.id(props.filter.active ? 'list.emptyFiltered' : 'list.empty').translate()}
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+      <Kiltau.History:Component.ConfirmDialog/>
+    </section>
+  `
+}

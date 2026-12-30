@@ -8,7 +8,10 @@ use Neos\ContentRepository\Core\ContentRepository;
 use Neos\ContentRepository\Core\Dimension\ContentDimensionId;
 use Neos\ContentRepository\Core\NodeType\NodeType;
 use Neos\Flow\Annotations as Flow;
+use Neos\Flow\I18n\Cldr\Reader\DatesReader;
 use Neos\Flow\I18n\EelHelper\TranslationHelper;
+use Neos\Flow\I18n\Formatter\DatetimeFormatter;
+use Neos\Flow\I18n\Service as I18nService;
 use Neos\Neos\Domain\Model\UserId;
 use Neos\Neos\Domain\Service\UserService;
 
@@ -20,6 +23,12 @@ class Labels
 {
     #[Flow\Inject]
     protected UserService $userService;
+
+    #[Flow\Inject]
+    protected DatetimeFormatter $datetimeFormatter;
+
+    #[Flow\Inject]
+    protected I18nService $i18nService;
 
     /** @var array<string,string> */
     protected array $personNames = [];
@@ -48,6 +57,25 @@ class Labels
             default => $this->userService->findUserById(UserId::fromString($userId))?->getName()?->getFullName()
                 ?? $this->translate('person.deleted'),
         };
+    }
+
+    /**
+     * A date as a heading in the language of the user, "today" and "yesterday" are named
+     */
+    public function day(\DateTimeImmutable $date): string
+    {
+        $formatted = $this->datetimeFormatter->formatDate(
+            $date,
+            $this->i18nService->getConfiguration()->getCurrentLocale(),
+            DatesReader::FORMAT_LENGTH_FULL
+        );
+        $today = new \DateTimeImmutable('today', $date->getTimezone());
+        $relative = match ($date->format('Y-m-d')) {
+            $today->format('Y-m-d') => 'list.today',
+            $today->modify('-1 day')->format('Y-m-d') => 'list.yesterday',
+            default => null,
+        };
+        return $relative === null ? $formatted : $this->translate($relative) . ' · ' . $formatted;
     }
 
     public function nodeType(ContentRepository $contentRepository, ?string $nodeTypeName): string

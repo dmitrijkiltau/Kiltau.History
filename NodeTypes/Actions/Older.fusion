@@ -1,0 +1,11 @@
+##
+# Replaces the end of the timeline with the next changesets
+#
+Kiltau.History.HistoryController.older = Neos.Fusion:Component {
+  /// \Kiltau\History\ViewModel\ChangesetItem[]
+  changesets = ${changesets}
+
+  renderer = afx`
+    <Kiltau.History:Component.TimelineItems changesets={props.changesets} olderArguments={olderArguments}/>
+  `
+}

@@ -1,1 +1,1 @@
-include: **/*
+include: nodetypes://Kiltau.History/**/*.fusion

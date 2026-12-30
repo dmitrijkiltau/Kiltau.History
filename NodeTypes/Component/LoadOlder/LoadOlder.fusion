@@ -1,0 +1,29 @@
+##
+# Replaced by the older changesets once it comes into view, the button is for when that does not work
+#
+prototype(Kiltau.History:Component.LoadOlder) < prototype(Neos.Fusion:Component) {
+  /// array<string,string>
+  arguments = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    olderUri = Neos.Fusion:ActionUri {
+      action = 'older'
+      format = 'htmx'
+      arguments = ${props.arguments}
+    }
+  }
+
+  renderer = afx`
+    <li
+      class="history-older"
+      hx-get={private.olderUri}
+      hx-trigger="intersect once, click"
+      hx-target="this"
+      hx-swap="outerHTML"
+      hx-sync="this:drop"
+    >
+      <button type="button" class="neos-button">{private.i18n.id('list.older').translate()}</button>
+    </li>
+  `
+}

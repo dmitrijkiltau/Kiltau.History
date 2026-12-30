@@ -1,0 +1,103 @@
+##
+# The filters in the sidebar
+#
+prototype(Kiltau.History:Component.Filter) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\Domain\HistoryFilter
+  filter = null
+  /// array{key: string, arguments: array<string,string>, isActive: bool}[]
+  periods = ${[]}
+  /// array<string,string> names by site node id
+  sites = ${{}}
+  /// array<string,string> names by user id
+  persons = ${{}}
+  /// array<string,string> labels by dimension space point hash
+  dimensions = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    indexUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+    }
+  }
+
+  renderer = afx`
+    <form
+      class="history-filter"
+      action={private.indexUri}
+      method="get"
+      aria-label={private.i18n.id('filter.label').translate()}
+      hx-get={private.indexUri}
+      hx-trigger="change, submit"
+      hx-target="#history-results"
+      hx-select="#history-results"
+      hx-select-oob="#history-periods"
+      hx-disinherit="hx-select-oob"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
+      <input @if={props.filter.documentId} type="hidden" name="moduleArguments[document]" value={props.filter.documentId}/>
+      <fieldset class="history-facet">
+        <legend>{private.i18n.id('filter.period').translate()}</legend>
+        <ul id="history-periods">
+          <Neos.Fusion:Loop items={props.periods} itemName="period">
+            <li>
+              <Kiltau.History:Component.FilterLink
+                label={private.i18n.id('filter.period.' + period.key).translate()}
+                arguments={period.arguments}
+                isActive={period.isActive}
+              />
+            </li>
+          </Neos.Fusion:Loop>
+        </ul>
+        <label class="history-date">
+          <span>{private.i18n.id('filter.from').translate()}</span>
+          <input type="date" name="moduleArguments[from]" value={props.filter.from}/>
+        </label>
+        <label class="history-date">
+          <span>{private.i18n.id('filter.to').translate()}</span>
+          <input type="date" name="moduleArguments[to]" value={props.filter.to}/>
+        </label>
+      </fieldset>
+      <Kiltau.History:Component.Options
+        legend={private.i18n.id('filter.person').translate()}
+        name="moduleArguments[person]"
+        emptyLabel={private.i18n.id('filter.person.all').translate()}
+        options={props.persons}
+        value={props.filter.personId}
+      />
+      <Kiltau.History:Component.Options
+        @if={Array.length(props.sites) > 1}
+        legend={private.i18n.id('filter.site').translate()}
+        name="moduleArguments[site]"
+        emptyLabel={private.i18n.id('filter.site.all').translate()}
+        options={props.sites}
+        value={props.filter.siteId}
+      />
+      <Kiltau.History:Component.Options
+        @if={Array.length(props.dimensions) > 1}
+        legend={private.i18n.id('filter.dimension').translate()}
+        name="moduleArguments[dimension]"
+        emptyLabel={private.i18n.id('filter.dimension.all').translate()}
+        options={props.dimensions}
+        value={props.filter.dimension}
+      />
+      <label class="neos-checkbox" title={private.i18n.id('filter.technicalHint').translate()}>
+        <input type="checkbox" name="moduleArguments[technical]" value="1" checked={props.filter.includeTechnical}/><span></span>
+        {private.i18n.id('filter.technical').translate()}
+      </label>
+      <a
+        class="neos-button history-filter__reset"
+        href={private.indexUri}
+        hx-get={private.indexUri}
+        hx-target="#history-module-content"
+        hx-select="#history-module-content"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        hx-params="none"
+      >
+        {private.i18n.id('filter.reset').translate()}
+      </a>
+    </form>
+  `
+}

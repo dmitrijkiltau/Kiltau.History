@@ -1,0 +1,59 @@
+prototype(Kiltau.History:Component.TimelineItem) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\ViewModel\ChangesetItem
+  changeset = null
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    detailsId = ${'history-details-' + String.md5(props.changeset.id)}
+    detailsUri = Neos.Fusion:ActionUri {
+      action = 'details'
+      format = 'htmx'
+      arguments = ${props.changeset.detailsArguments}
+    }
+  }
+
+  renderer = afx`
+    <li @if={props.changeset.dayHeading} class="history-day">
+      <h2>{String.htmlSpecialChars(props.changeset.dayHeading)}</h2>
+    </li>
+    <li class={'history-item history-kind--' + (props.changeset.tone || 'none')}>
+      <button
+        type="button"
+        class="history-toggle"
+        title={private.i18n.id('list.toggle').translate()}
+        aria-expanded="false"
+        aria-controls={private.detailsId}
+        hx-get={private.detailsUri}
+        hx-target={'#' + private.detailsId}
+        hx-trigger="click once"
+      >
+        <time datetime={Date.format(props.changeset.recordedAt, 'c')}>{Date.format(props.changeset.recordedAt, 'H:i')}</time>
+        <span class="history-card">
+          <span class="history-card__who">
+            <strong>{String.htmlSpecialChars(props.changeset.person)}</strong>
+            <span
+              @if={props.changeset.sourceWorkspace && props.changeset.sourceWorkspace != props.changeset.person}
+              class="history-subtle"
+            >
+              {String.htmlSpecialChars(private.i18n.id('list.fromWorkspace').arguments([props.changeset.sourceWorkspace]).translate())}
+            </span>
+            <span @if={!props.changeset.sourceWorkspace} class="history-subtle" title={private.i18n.id('list.directHint').translate()}>
+              {private.i18n.id('list.direct').translate()}
+            </span>
+            <Neos.Fusion:Loop items={props.changeset.siteNames} itemName="siteName">
+              <span class="history-site">{String.htmlSpecialChars(siteName)}</span>
+            </Neos.Fusion:Loop>
+          </span>
+          <Neos.Fusion:Loop items={props.changeset.documents} itemName="document">
+            <Kiltau.History:Component.DocumentSummary document={document}/>
+          </Neos.Fusion:Loop>
+          <span @if={props.changeset.moreDocuments > 0} class="history-subtle">
+            {private.i18n.id('list.moreDocuments').arguments([props.changeset.moreDocuments]).translate()}
+          </span>
+        </span>
+        <Neos.Workspace.Ui:Component.Icon icon="chevron-down"/>
+      </button>
+      <div id={private.detailsId} class="history-details" hidden={true}></div>
+    </li>
+  `
+}

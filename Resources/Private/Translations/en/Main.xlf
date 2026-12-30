@@ -18,26 +18,6 @@
         <source>No changes match these filters.</source>
       </trans-unit>
 
-      <trans-unit id="list.published" xml:space="preserve">
-        <source>Published</source>
-      </trans-unit>
-
-      <trans-unit id="list.person" xml:space="preserve">
-        <source>By</source>
-      </trans-unit>
-
-      <trans-unit id="list.workspace" xml:space="preserve">
-        <source>Workspace</source>
-      </trans-unit>
-
-      <trans-unit id="list.site" xml:space="preserve">
-        <source>Site</source>
-      </trans-unit>
-
-      <trans-unit id="list.documents" xml:space="preserve">
-        <source>Pages</source>
-      </trans-unit>
-
       <trans-unit id="list.moreDocuments" xml:space="preserve">
         <source>and {0} more</source>
       </trans-unit>
@@ -108,18 +88,6 @@
 
       <trans-unit id="filter.document.remove" xml:space="preserve">
         <source>Show all pages</source>
-      </trans-unit>
-
-      <trans-unit id="pagination.previous" xml:space="preserve">
-        <source>Newer changes</source>
-      </trans-unit>
-
-      <trans-unit id="pagination.next" xml:space="preserve">
-        <source>Older changes</source>
-      </trans-unit>
-
-      <trans-unit id="pagination.label" xml:space="preserve">
-        <source>Page {0}</source>
       </trans-unit>
 
       <trans-unit id="details.noEffect" xml:space="preserve">
@@ -311,6 +279,39 @@
       </trans-unit>
       <trans-unit id="editor.history" xml:space="preserve">
         <source>History of this page</source>
+      </trans-unit>
+      <trans-unit id="filter.period" xml:space="preserve">
+        <source>When</source>
+      </trans-unit>
+      <trans-unit id="filter.period.all" xml:space="preserve">
+        <source>All time</source>
+      </trans-unit>
+      <trans-unit id="filter.period.today" xml:space="preserve">
+        <source>Today</source>
+      </trans-unit>
+      <trans-unit id="filter.period.week" xml:space="preserve">
+        <source>Last 7 days</source>
+      </trans-unit>
+      <trans-unit id="filter.period.month" xml:space="preserve">
+        <source>Last 30 days</source>
+      </trans-unit>
+      <trans-unit id="filter.recent" xml:space="preserve">
+        <source>Recently changed pages</source>
+      </trans-unit>
+      <trans-unit id="list.today" xml:space="preserve">
+        <source>Today</source>
+      </trans-unit>
+      <trans-unit id="list.yesterday" xml:space="preserve">
+        <source>Yesterday</source>
+      </trans-unit>
+      <trans-unit id="list.fromWorkspace" xml:space="preserve">
+        <source>from {0}</source>
+      </trans-unit>
+      <trans-unit id="list.older" xml:space="preserve">
+        <source>Load older changes</source>
+      </trans-unit>
+      <trans-unit id="list.noNetChange" xml:space="preserve">
+        <source>no net change</source>
       </trans-unit>
     </body>
   </file>

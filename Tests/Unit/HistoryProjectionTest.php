@@ -7,6 +7,7 @@ namespace Kiltau\History\Tests\Unit;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Kiltau\History\Domain\ChangeType;
+use Kiltau\History\Domain\Cursor;
 use Kiltau\History\Domain\Entry;
 use Kiltau\History\Domain\EntryKind;
 use Kiltau\History\Domain\EntryMerger;
@@ -80,7 +81,7 @@ final class HistoryProjectionTest extends TestCase
         $this->create('about', parent: 'home', title: 'About', correlation: 'publish-1', user: 'john');
         $this->publish('publish-1', user: 'jane', source: 'review');
 
-        [$changeset] = $this->finder->findChangesets($this->filter(), 10, 0);
+        [$changeset] = $this->finder->findChangesets($this->filter(), 10);
         self::assertSame('jane', $changeset->userId);
         self::assertSame('review', $changeset->sourceWorkspaceName);
         self::assertSame(['jane', 'john'], array_map(static fn (Entry $entry) => $entry->authorId, $this->entries('publish-1')));
@@ -317,7 +318,7 @@ final class HistoryProjectionTest extends TestCase
         $this->publish('publish', user: 'jane', source: 'review');
 
         $filter = HistoryFilter::create()->withHiddenSites(['second']);
-        self::assertSame(['publish', 'create-first'], array_map(static fn ($changeset) => $changeset->id, $this->finder->findChangesets($filter, 10, 0)));
+        self::assertSame(['publish', 'create-first'], array_map(static fn ($changeset) => $changeset->id, $this->finder->findChangesets($filter, 10)));
         self::assertSame(2, $this->countChangesets($filter));
         self::assertSame(['open'], array_map(static fn ($document) => $document->id, $this->finder->findDocuments(['publish'], $filter)['publish']));
         self::assertCount(1, $this->finder->findEntries('publish', $filter));
@@ -339,11 +340,13 @@ final class HistoryProjectionTest extends TestCase
         $this->publish('one', user: 'john', source: 'review');
 
         $ids = static fn (array $changesets) => array_map(static fn ($changeset) => $changeset->id, $changesets);
-        self::assertSame(['three', 'two'], $ids($this->finder->findChangesets($this->filter(), 2, 0)));
-        self::assertSame(['one'], $ids($this->finder->findChangesets($this->filter(), 2, 2)));
-        self::assertSame(['two'], $ids($this->finder->findChangesets(HistoryFilter::create(documentId: 'about'), 10, 0)));
+        $newest = $this->finder->findChangesets($this->filter(), 2);
+        self::assertSame(['three', 'two'], $ids($newest));
+        $cursor = new Cursor($newest[1]->recordedAt, $newest[1]->sequenceNumber);
+        self::assertSame(['one'], $ids($this->finder->findChangesets($this->filter(), 2, $cursor)));
+        self::assertSame(['two'], $ids($this->finder->findChangesets(HistoryFilter::create(documentId: 'about'), 10)));
         // john only published, jane only edited it
-        self::assertSame(['one'], $ids($this->finder->findChangesets(HistoryFilter::create(personId: 'john'), 10, 0)));
+        self::assertSame(['one'], $ids($this->finder->findChangesets(HistoryFilter::create(personId: 'john'), 10)));
         self::assertEqualsCanonicalizing(['jane', 'john'], $this->finder->findPersonIds());
         self::assertEqualsCanonicalizing(['jane', 'john'], $this->finder->findPersonIds(['elsewhere']));
     }
@@ -390,6 +393,53 @@ final class HistoryProjectionTest extends TestCase
         self::assertCount(2, EntryMerger::merge($this->entries('publish')));
     }
 
+    #[Test]
+    public function olderChangesetsFollowACursor(): void
+    {
+        $this->create('home', title: 'Home', correlation: 'first');
+        $this->create('about', parent: 'home', title: 'About', correlation: 'second');
+        $this->create('contact', parent: 'home', title: 'Contact', correlation: 'third');
+        [$newest] = $this->finder->findChangesets($this->filter(), 1);
+
+        // all three were recorded in the same second, and a newer one must not shift the list
+        $this->create('imprint', parent: 'home', title: 'Imprint', correlation: 'fourth');
+        $cursor = Cursor::fromString((new Cursor($newest->recordedAt, $newest->sequenceNumber))->toString());
+
+        foreach ([$this->filter(), HistoryFilter::create(from: '2026-01-01')] as $filter) {
+            self::assertSame(
+                ['second', 'first'],
+                array_map(static fn ($changeset) => $changeset->id, $this->finder->findChangesets($filter, 10, $cursor))
+            );
+        }
+        self::assertNull(Cursor::fromString('1 OR 1=1'));
+    }
+
+    #[Test]
+    public function recentDocumentsAreTheLastChangedOnes(): void
+    {
+        $this->create('home', title: 'Home');
+        $this->create('about', parent: 'home', title: 'About');
+        $this->setProperties('home', ['title' => 'Start'], 'edit');
+
+        $documents = $this->finder->findRecentDocuments([], 10);
+
+        self::assertSame(['home', 'about'], array_map(static fn ($document) => $document->id, $documents));
+        self::assertSame('Start', $documents[0]->label);
+        self::assertCount(1, $this->finder->findRecentDocuments([], 1));
+    }
+
+    #[Test]
+    public function entriesCanBeReadForSomeDocuments(): void
+    {
+        $this->create('home', title: 'Home', correlation: 'publish');
+        $this->create('about', parent: 'home', title: 'About', correlation: 'publish');
+
+        $entries = $this->finder->findEntriesOfDocuments(['publish'], ['about'], $this->filter());
+
+        self::assertSame(['about'], array_map(static fn (Entry $entry) => $entry->nodeAggregateId, $entries));
+        self::assertSame([], $this->finder->findEntriesOfDocuments(['publish'], [], $this->filter()));
+    }
+
     private function createSites(string ...$siteIds): void
     {
         $this->apply(RootNodeAggregateWithNodeWasCreated::fromArray([
@@ -405,7 +455,7 @@ final class HistoryProjectionTest extends TestCase
 
     private function countChangesets(HistoryFilter $filter): int
     {
-        return count($this->finder->findChangesets($filter, 100, 0));
+        return count($this->finder->findChangesets($filter, 100));
     }
 
     private function filter(): HistoryFilter

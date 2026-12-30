@@ -1,0 +1,24 @@
+prototype(Kiltau.History:Component.DocumentSummary) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\ViewModel\DocumentSummary
+  document = null
+
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+
+  renderer = afx`
+    <span class="history-summary">
+      <span class="history-summary__page">{String.htmlSpecialChars(props.document.label)}</span>
+      <Neos.Fusion:Loop items={props.document.kinds} itemKey="kind" itemName="count">
+        <span class={'history-badge history-kind--' + kind}>
+          {private.i18n.id('kind.' + kind).translate() + (count > 1 ? ' (' + count + ')' : '')}
+        </span>
+      </Neos.Fusion:Loop>
+      <span @if={Array.length(props.document.properties) > 0} class="history-subtle">
+        {String.htmlSpecialChars(Array.join(props.document.properties, ', '))}
+        {props.document.moreProperties > 0 ? ' +' + props.document.moreProperties : ''}
+      </span>
+      <span @if={Array.length(props.document.kinds) == 0} class="history-subtle">
+        {private.i18n.id('list.noNetChange').translate()}
+      </span>
+    </span>
+  `
+}

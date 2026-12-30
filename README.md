@@ -8,10 +8,11 @@ It adds *Management → History* to the backend. Showing the history only reads.
 
 ## Features
 
-- List of publishes and direct changes to the live workspace, newest first
+- Timeline of publishes and direct changes to the live workspace, newest first and grouped by day
+- Each item says in short what was changed on which page; older ones are loaded while scrolling
 - Changes grouped by page, with before/after values, text differences and images
-- Filters for site, person, date range, language and page (which gives the history of a page)
-- With several sites, the list names the site of each publish
+- A sidebar with filters for date range, person, site, language and page (which gives the history of a page), and shortcuts to the recently changed pages
+- With several sites, the timeline names the site of each publish
 - Technical changes, such as automatically created content, are hidden by default
 - Repeated edits within one publish are merged, and edits that cancel each other out are left out
 - Restore the old value of a property or reference into your workspace, to check and publish it as usual
@@ -92,6 +93,8 @@ Only changed values can be restored: not moves, deletions, hiding or changes of 
 - The module uses Fusion components that `neos/workspace-ui` marks as internal, so check it after Neos updates.
 
 ## Development
+
+The Fusion code is in `NodeTypes/`: one file per prototype in `Component/<Name>/`, and the views of the controller in `Actions/`. `Resources/Private/Fusion/Root.fusion` only includes them.
 
 The sources of the styles and scripts are in `Resources/Private/`. The built files in `Resources/Public/` are committed, so that installations need no asset build. After changing a source, build it and commit the result.
 

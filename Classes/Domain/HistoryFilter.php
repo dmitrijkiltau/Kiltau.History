@@ -79,6 +79,11 @@ final readonly class HistoryFilter
         return new self(...array_merge(get_object_vars($this), ['documentId' => $documentId]));
     }
 
+    public function withDates(?string $from, ?string $to): self
+    {
+        return new self(...array_merge(get_object_vars($this), ['from' => $from, 'to' => $to]));
+    }
+
     /**
      * @param list<string> $hiddenSiteIds
      */

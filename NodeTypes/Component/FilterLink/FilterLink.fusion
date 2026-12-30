@@ -1,0 +1,30 @@
+##
+# Shows the list with other filters, replacing the whole module
+#
+prototype(Kiltau.History:Component.FilterLink) < prototype(Neos.Fusion:Component) {
+  label = ''
+  /// array<string,string>
+  arguments = ${{}}
+  isActive = false
+
+  @private.uri = Neos.Fusion:ActionUri {
+    action = 'index'
+    format = 'html'
+    arguments = ${props.arguments}
+  }
+
+  renderer = afx`
+    <a
+      class="history-choice"
+      href={private.uri}
+      aria-current={props.isActive ? 'true' : null}
+      hx-get={private.uri}
+      hx-target="#history-module-content"
+      hx-select="#history-module-content"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
+      {String.htmlSpecialChars(props.label)}
+    </a>
+  `
+}

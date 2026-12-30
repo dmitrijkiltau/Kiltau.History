@@ -18,6 +18,7 @@ final readonly class Changeset
         /** Who published. Or, without a source workspace, who changed the live workspace directly. */
         public ?string $userId,
         public ?string $sourceWorkspaceName,
+        public int $sequenceNumber,
     ) {
     }
 }

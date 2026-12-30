@@ -17,6 +17,16 @@ document.addEventListener("click", ({ target }) => {
 	toggle.setAttribute("aria-expanded", String(!details.hidden));
 });
 
+// on narrow screens the sidebar is only shown on request
+document.addEventListener("click", ({ target }) => {
+	const toggle = target.closest(".history-sidebar-toggle");
+	const sidebar = toggle && document.getElementById(toggle.getAttribute("aria-controls"));
+	if (!sidebar) {
+		return;
+	}
+	toggle.setAttribute("aria-expanded", String(sidebar.classList.toggle("history-sidebar--open")));
+});
+
 // htmx asks with the confirm dialog of the browser, the module shows its own dialog instead.
 document.addEventListener("htmx:confirm", (event) => {
 	const dialog = document.getElementById("history-confirm");

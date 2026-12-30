@@ -1,0 +1,29 @@
+##
+# Shortcuts to the history of the documents that were changed last
+#
+prototype(Kiltau.History:Component.RecentDocuments) < prototype(Neos.Fusion:Component) {
+  /// array{id: string, label: string, arguments: array<string,string>}[]
+  documents = ${[]}
+  activeId = null
+
+  @if.hasDocuments = ${Array.length(this.documents) > 0}
+
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+
+  renderer = afx`
+    <nav class="history-facet history-recent" aria-labelledby="history-recent-title">
+      <h2 id="history-recent-title">{private.i18n.id('filter.recent').translate()}</h2>
+      <ul>
+        <Neos.Fusion:Loop items={props.documents} itemName="document">
+          <li>
+            <Kiltau.History:Component.FilterLink
+              label={document.label}
+              arguments={document.arguments}
+              isActive={document.id == props.activeId}
+            />
+          </li>
+        </Neos.Fusion:Loop>
+      </ul>
+    </nav>
+  `
+}
