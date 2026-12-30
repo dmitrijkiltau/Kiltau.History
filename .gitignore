@@ -1,4 +1,2 @@
-# Main.css and Main.js in Resources/Public are committed: installations do not build them.
-/Resources/Public/**/*.map
-/Resources/Public/**/*.br
-/Resources/Public/**/*.gz
+# The built files in Resources/Public are committed: installations do not build them.
+/node_modules/

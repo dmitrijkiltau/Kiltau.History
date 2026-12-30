@@ -17,7 +17,6 @@ It adds *Management → History* to the backend and only reads: it does not chan
 ## Requirements
 
 - Neos 9.2 or later (9.x)
-- `neos/workspace-ui` and `neos/diff` 9.2 or later (installed by Composer)
 
 ## Installation
 
@@ -80,20 +79,11 @@ Within the module:
 
 The sources of the styles and scripts are in `Resources/Private/`. The built files in `Resources/Public/` are committed, so that installations need no asset build. After changing a source, build it and commit the result.
 
-The package has no build of its own. It is built with [Carbon.Pipeline](https://github.com/CarbonPackages/Carbon.Pipeline) from a Neos installation, with these entries in `pipeline.yaml`:
+The package builds them itself with [esbuild](https://esbuild.github.io/) and needs nothing from the Neos installation around it. With Node.js installed, run in the package directory:
 
-```yaml
-packages:
-  - package: Kiltau.History
-    folder:
-      input: Styles
-    files:
-      - Main.css
-  - package: Kiltau.History
-    folder:
-      input: Scripts
-    files:
-      - Main.js
+```bash
+npm install
+npm run build
 ```
 
 ## License
