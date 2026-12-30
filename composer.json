@@ -2,6 +2,12 @@
     "name": "kiltau/history",
     "type": "neos-package",
     "description": "Backend module that shows who changed what on the live site",
+    "authors": [
+        {
+            "name": "Dmitrij Kiltau",
+            "email": "dmitrij@kiltau.com"
+        }
+    ],
     "license": "MIT",
     "require": {
         "neos/neos": "^9.2",
