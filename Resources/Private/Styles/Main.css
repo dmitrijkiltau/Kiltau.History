@@ -179,6 +179,81 @@
   }
 }
 
+/* next to the old value it restores, no taller than its line of text */
+.history-changes .history-restore {
+  display: inline-block;
+  margin-left: var(--spacing-Half);
+
+  .neos-button {
+    height: 20px;
+    padding: 0 var(--spacing-Half);
+    font-size: 12px;
+    line-height: 20px;
+  }
+}
+
+.history-changes .history-restore--done {
+  color: var(--green);
+}
+
+.history-changes .history-restore--refused {
+  color: var(--warning);
+}
+
+/* looks like the confirmations of the workspace module, which are popovers */
+.neos.neos-module .history-dialog {
+  width: min(500px, calc(100% - 2 * var(--spacing-Full)));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--grayLight);
+  border-radius: 0;
+  background: var(--grayDark);
+  color: white;
+
+  &::backdrop {
+    backdrop-filter: blur(3px);
+  }
+
+  form {
+    margin: 0;
+  }
+
+  header {
+    margin: var(--defaultMargin);
+    /* space for the close button */
+    margin-right: var(--wideMargin);
+  }
+
+  .neos-header {
+    font-size: 16px;
+    line-height: calc(var(--unit) / 2);
+  }
+
+  .neos-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--unit);
+    height: var(--unit);
+    background: transparent;
+    color: white;
+    font-size: calc(var(--generalFontSize) + 4px);
+  }
+
+  section {
+    margin: var(--defaultMargin);
+    color: var(--textSubtleLight);
+  }
+
+  footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-Full);
+    margin: var(--defaultMargin);
+    background: transparent;
+  }
+}
+
 .history-more {
   text-align: center;
 }

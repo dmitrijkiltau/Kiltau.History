@@ -1,0 +1,32 @@
+##
+# Restores the old value of one change into the workspace of the user
+#
+prototype(Kiltau.History:Component.RestoreButton) < prototype(Neos.Fusion:Component) {
+  arguments = null
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    restoreUri = Neos.Fusion:ActionUri {
+      action = 'restore'
+      format = 'htmx'
+      arguments = ${props.arguments}
+    }
+    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  }
+
+  renderer = afx`
+    <div class="history-restore">
+      <Neos.Workspace.Ui:Component.Button
+        label={private.i18n.id('restore.button').translate()}
+        icon="undo"
+        attributes.title={private.i18n.id('restore.title').translate()}
+        attributes.hx-post={private.restoreUri}
+        attributes.hx-headers={private.csrfHeaders}
+        attributes.hx-confirm={private.i18n.id('restore.confirmTitle').translate()}
+        attributes.hx-target="closest .history-restore"
+        attributes.hx-swap="outerHTML"
+        attributes.hx-disabled-elt="this"
+      />
+    </div>
+  `
+}

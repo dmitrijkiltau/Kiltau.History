@@ -1,0 +1,30 @@
+##
+# Asks before a value is restored, in place of the confirm dialog of the browser. Main.js opens it.
+#
+prototype(Kiltau.History:Component.ConfirmDialog) < prototype(Neos.Fusion:Component) {
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    workspaceI18n = ${I18n.id('').source('Main').package('Neos.Workspace.Ui')}
+  }
+
+  renderer = afx`
+    <dialog id="history-confirm" class="history-dialog" closedby="any" aria-labelledby="history-confirm-title" aria-describedby="history-confirm-text">
+      <form method="dialog">
+        <header>
+          <button type="submit" class="neos-close neos-button" title={private.workspaceI18n.id('close').translate()} aria-label={private.workspaceI18n.id('close').translate()}>
+            <Neos.Workspace.Ui:Component.Icon icon="times"/>
+          </button>
+          <div id="history-confirm-title" class="neos-header">{private.i18n.id('restore.confirmTitle').translate()}</div>
+        </header>
+        <section id="history-confirm-text">{private.i18n.id('restore.confirm').translate()}</section>
+        <footer>
+          <button type="submit" class="neos-button">{private.workspaceI18n.id('cancel').translate()}</button>
+          <button type="submit" class="neos-button neos-button-primary" value="confirm" autofocus="autofocus">
+            <Neos.Workspace.Ui:Component.Icon icon="undo"/>
+            {' ' + private.i18n.id('restore.button').translate()}
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  `
+}

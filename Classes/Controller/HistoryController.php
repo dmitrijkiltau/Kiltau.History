@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kiltau\History\Controller;
 
 use Kiltau\History\Domain\HistoryFilter;
+use Kiltau\History\Domain\RestoreResult;
 use Kiltau\History\Projection\HistoryFinder;
 use Kiltau\History\Service\HistoryPresenter;
 use Kiltau\History\Service\Labels;
@@ -21,7 +22,7 @@ use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use Neos\Neos\Security\Authorization\ContentRepositoryAuthorizationService;
 
 /**
- * Shows what was changed on the live site. It only reads.
+ * Shows what was changed on the live site. The only thing it writes are restored values, into the user's workspace.
  */
 #[Flow\Scope('singleton')]
 class HistoryController extends AbstractModuleController
@@ -132,6 +133,36 @@ class HistoryController extends AbstractModuleController
             'isEmpty' => $documents['total'] === 0,
             'moreDocuments' => max(0, $documents['total'] - $nextOffset),
             'moreArguments' => ['changeset' => $changeset, 'offset' => $nextOffset, ...$filter->toArguments()],
+        ]);
+    }
+
+    /**
+     * Writes an old value into the workspace of the user, loaded by htmx in place of the button
+     */
+    public function restoreAction(
+        string $changeset,
+        int $entry,
+        string $change,
+        ?string $person = null,
+        ?string $dimension = null,
+        ?string $document = null,
+        ?string $from = null,
+        ?string $to = null,
+        bool $technical = false,
+        ?string $site = null,
+    ): void {
+        // Flow protects only unsafe methods against CSRF
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            $this->throwStatus(405);
+        }
+        $contentRepository = $this->contentRepository();
+        $liveNodes = $this->liveNodes($contentRepository);
+        $filter = HistoryFilter::create($person, $dimension, $document, $from, $to, $technical, $site)
+            ->withHiddenSites($this->presenter->sites($contentRepository, $liveNodes)['hidden']);
+        $result = $this->presenter->restore($contentRepository, $liveNodes, $filter, $changeset, $entry, $change);
+        $this->view->assignMultiple([
+            'result' => $result->value,
+            'isRestored' => $result === RestoreResult::Restored,
         ]);
     }
 

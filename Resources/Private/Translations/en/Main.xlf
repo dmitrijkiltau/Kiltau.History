@@ -273,6 +273,45 @@
       <trans-unit id="person.unknown" xml:space="preserve">
         <source>Unknown</source>
       </trans-unit>
+      <trans-unit id="restore.button" xml:space="preserve">
+        <source>Restore</source>
+      </trans-unit>
+      <trans-unit id="restore.title" xml:space="preserve">
+        <source>Put the value from before this change into your workspace</source>
+      </trans-unit>
+      <trans-unit id="restore.confirmTitle" xml:space="preserve">
+        <source>Restore the value from before this change?</source>
+      </trans-unit>
+      <trans-unit id="restore.confirm" xml:space="preserve">
+        <source>It is put into your workspace and goes live when you publish it.</source>
+      </trans-unit>
+      <trans-unit id="restore.restored" xml:space="preserve">
+        <source>Restored in your workspace. Publish it to make it live.</source>
+      </trans-unit>
+      <trans-unit id="restore.alreadyRestored" xml:space="preserve">
+        <source>Your workspace already has this value.</source>
+      </trans-unit>
+      <trans-unit id="restore.hasOwnChange" xml:space="preserve">
+        <source>Not restored: your workspace differs from the live site here. Publish or discard your change, or update your workspace, first.</source>
+      </trans-unit>
+      <trans-unit id="restore.nodeMissing" xml:space="preserve">
+        <source>Not restored: this content does not exist in your workspace. It may have to be updated first.</source>
+      </trans-unit>
+      <trans-unit id="restore.targetMissing" xml:space="preserve">
+        <source>Not restored: the file or page the old value refers to no longer exists.</source>
+      </trans-unit>
+      <trans-unit id="restore.notRestorable" xml:space="preserve">
+        <source>This value can no longer be restored.</source>
+      </trans-unit>
+      <trans-unit id="restore.denied" xml:space="preserve">
+        <source>You are not allowed to change this content.</source>
+      </trans-unit>
+      <trans-unit id="restore.failed" xml:space="preserve">
+        <source>Restoring failed. The error has been logged.</source>
+      </trans-unit>
+      <trans-unit id="editor.history" xml:space="preserve">
+        <source>History of this page</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

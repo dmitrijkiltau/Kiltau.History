@@ -15,12 +15,23 @@ final readonly class ChangeItem
 {
     /**
      * @param list<array{before: string, after: string}> $blocks HTML, safe to output
+     * @param array<string,string|int>|null $restoreArguments
      */
     public function __construct(
         public string $label,
         public array $blocks,
         public ?ImageInterface $imageBefore = null,
         public ?ImageInterface $imageAfter = null,
+        /** Arguments to restore the old value, NULL if it cannot be restored */
+        public ?array $restoreArguments = null,
     ) {
+    }
+
+    /**
+     * @param array<string,string|int> $restoreArguments
+     */
+    public function withRestoreArguments(array $restoreArguments): self
+    {
+        return new self(...array_merge(get_object_vars($this), ['restoreArguments' => $restoreArguments]));
     }
 }

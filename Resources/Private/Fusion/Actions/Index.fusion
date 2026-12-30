@@ -28,6 +28,7 @@ Kiltau.History.HistoryController.index = Neos.Fusion:Component {
           <Kiltau.History:Component.Pagination page={page} hasOlder={hasOlder} filterArguments={filterArguments}/>
         </div>
       </main>
+      <Kiltau.History:Component.ConfirmDialog/>
     </section>
   `
 }

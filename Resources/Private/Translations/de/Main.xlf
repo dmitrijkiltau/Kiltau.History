@@ -341,6 +341,58 @@
         <source>Unknown</source>
         <target>Unbekannt</target>
       </trans-unit>
+      <trans-unit id="restore.button" xml:space="preserve">
+        <source>Restore</source>
+        <target state="translated">Wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="restore.title" xml:space="preserve">
+        <source>Put the value from before this change into your workspace</source>
+        <target state="translated">Den Wert vor dieser Änderung in den eigenen Arbeitsbereich übernehmen</target>
+      </trans-unit>
+      <trans-unit id="restore.confirmTitle" xml:space="preserve">
+        <source>Restore the value from before this change?</source>
+        <target state="translated">Den Wert vor dieser Änderung wiederherstellen?</target>
+      </trans-unit>
+      <trans-unit id="restore.confirm" xml:space="preserve">
+        <source>It is put into your workspace and goes live when you publish it.</source>
+        <target state="translated">Er wird in Ihren Arbeitsbereich übernommen und erst durch das Veröffentlichen live.</target>
+      </trans-unit>
+      <trans-unit id="restore.restored" xml:space="preserve">
+        <source>Restored in your workspace. Publish it to make it live.</source>
+        <target state="translated">In Ihrem Arbeitsbereich wiederhergestellt. Veröffentlichen Sie, um es live zu schalten.</target>
+      </trans-unit>
+      <trans-unit id="restore.alreadyRestored" xml:space="preserve">
+        <source>Your workspace already has this value.</source>
+        <target state="translated">Ihr Arbeitsbereich hat diesen Wert bereits.</target>
+      </trans-unit>
+      <trans-unit id="restore.hasOwnChange" xml:space="preserve">
+        <source>Not restored: your workspace differs from the live site here. Publish or discard your change, or update your workspace, first.</source>
+        <target state="translated">Nicht wiederhergestellt: Ihr Arbeitsbereich weicht hier von der Live-Website ab. Veröffentlichen oder verwerfen Sie zuerst Ihre Änderung, oder aktualisieren Sie Ihren Arbeitsbereich.</target>
+      </trans-unit>
+      <trans-unit id="restore.nodeMissing" xml:space="preserve">
+        <source>Not restored: this content does not exist in your workspace. It may have to be updated first.</source>
+        <target state="translated">Nicht wiederhergestellt: Diesen Inhalt gibt es in Ihrem Arbeitsbereich nicht. Möglicherweise muss er zuerst aktualisiert werden.</target>
+      </trans-unit>
+      <trans-unit id="restore.targetMissing" xml:space="preserve">
+        <source>Not restored: the file or page the old value refers to no longer exists.</source>
+        <target state="translated">Nicht wiederhergestellt: Die Datei oder Seite, auf die der alte Wert verweist, existiert nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="restore.notRestorable" xml:space="preserve">
+        <source>This value can no longer be restored.</source>
+        <target state="translated">Dieser Wert kann nicht mehr wiederhergestellt werden.</target>
+      </trans-unit>
+      <trans-unit id="restore.denied" xml:space="preserve">
+        <source>You are not allowed to change this content.</source>
+        <target state="translated">Sie dürfen diesen Inhalt nicht ändern.</target>
+      </trans-unit>
+      <trans-unit id="restore.failed" xml:space="preserve">
+        <source>Restoring failed. The error has been logged.</source>
+        <target state="translated">Wiederherstellen fehlgeschlagen. Der Fehler wurde protokolliert.</target>
+      </trans-unit>
+      <trans-unit id="editor.history" xml:space="preserve">
+        <source>History of this page</source>
+        <target state="translated">Verlauf dieser Seite</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

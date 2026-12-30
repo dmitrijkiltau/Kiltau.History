@@ -19,6 +19,16 @@ Neos:
                 Module: 'resource://Neos.Workspace.Ui/Public/Styles/Module.css'
                 History: 'resource://Kiltau.History/Public/Styles/Main.css'
 
+    # the history button in the page editor
+    Ui:
+      resources:
+        javascript:
+          'Kiltau.History:HistoryButton':
+            resource: 'resource://Kiltau.History/Public/Scripts/Plugin.js'
+      frontendConfiguration:
+        'Kiltau.History:Module':
+          isAllowed: '${Security.hasAccess("Kiltau.History:Backend.Module.Management.History")}'
+
     userInterface:
       translation:
         autoInclude:

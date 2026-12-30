@@ -53,6 +53,7 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
           <td>
             <Neos.Neos:ImageTag @if={props.change.imageBefore} asset={props.change.imageBefore} maximumWidth="400" maximumHeight="300"/>
             {props.change.imageBefore ? '' : private.empty}
+            <Kiltau.History:Component.RestoreButton @if={props.change.restoreArguments} arguments={props.change.restoreArguments}/>
           </td>
           <td>
             <Neos.Neos:ImageTag @if={props.change.imageAfter} asset={props.change.imageAfter} maximumWidth="400" maximumHeight="300"/>
@@ -69,7 +70,10 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
         <Neos.Fusion:Loop items={props.change.blocks} itemName="block">
           <tr>
             <th scope="row">{iterator.isFirst ? String.htmlSpecialChars(props.change.label) : ''}</th>
-            <td>{block.before || (iterator.isFirst && iterator.isLast ? private.empty : '')}</td>
+            <td>
+              {block.before || (iterator.isFirst && iterator.isLast ? private.empty : '')}
+              <Kiltau.History:Component.RestoreButton @if={iterator.isFirst && props.change.restoreArguments} arguments={props.change.restoreArguments}/>
+            </td>
             <td>{block.after || (iterator.isFirst && iterator.isLast ? private.empty : '')}</td>
           </tr>
         </Neos.Fusion:Loop>

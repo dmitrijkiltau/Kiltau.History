@@ -16,3 +16,20 @@ document.addEventListener("click", ({ target }) => {
 	details.hidden = !details.hidden;
 	toggle.setAttribute("aria-expanded", String(!details.hidden));
 });
+
+// htmx asks with the confirm dialog of the browser, the module shows its own dialog instead.
+document.addEventListener("htmx:confirm", (event) => {
+	const dialog = document.getElementById("history-confirm");
+	if (!event.detail.question || !dialog) {
+		return;
+	}
+	event.preventDefault();
+	// closing with Escape keeps the value of the last time
+	dialog.returnValue = "";
+	dialog.addEventListener(
+		"close",
+		() => dialog.returnValue === "confirm" && event.detail.issueRequest(true),
+		{ once: true },
+	);
+	dialog.showModal();
+});

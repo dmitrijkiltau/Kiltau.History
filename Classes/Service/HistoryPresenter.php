@@ -9,6 +9,7 @@ use Kiltau\History\Domain\Changeset;
 use Kiltau\History\Domain\Entry;
 use Kiltau\History\Domain\EntryMerger;
 use Kiltau\History\Domain\HistoryFilter;
+use Kiltau\History\Domain\RestoreResult;
 use Kiltau\History\Projection\HistoryFinder;
 use Kiltau\History\ViewModel\ChangesetItem;
 use Kiltau\History\ViewModel\DocumentItem;
@@ -39,6 +40,9 @@ class HistoryPresenter
 
     #[Flow\Inject]
     protected ChangeRenderer $changeRenderer;
+
+    #[Flow\Inject]
+    protected Restorer $restorer;
 
     /**
      * The sites the user may see, and those to leave out of everything
@@ -116,6 +120,28 @@ class HistoryPresenter
         return ['items' => $items, 'total' => count($entriesByDocument)];
     }
 
+    /**
+     * Restores the old value of one change, addressed as the details list it for the same filter
+     */
+    public function restore(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, string $changesetId, int $sequenceNumber, string $changeKey): RestoreResult
+    {
+        $entries = EntryMerger::merge($contentRepository->projectionState(HistoryFinder::class)->findEntries($changesetId, $filter));
+        foreach ($entries as $entry) {
+            // values the user does not get to see cannot be restored either
+            if ($entry->sequenceNumber !== $sequenceNumber
+                || $liveNodes->visibility($entry->nodeAggregateId, array_keys($entry->dimensions)) !== NodeVisibility::Everything
+            ) {
+                continue;
+            }
+            foreach ($entry->changes as $change) {
+                if ($change->key() === $changeKey) {
+                    return $this->restorer->restore($contentRepository, $liveNodes, $entry, $change);
+                }
+            }
+        }
+        return RestoreResult::NotRestorable;
+    }
+
     public function documentLabel(LiveNodes $liveNodes, ?string $documentId, ?string $label): string
     {
         return match (true) {
@@ -142,17 +168,25 @@ class HistoryPresenter
             nodeAddress: $node === null ? null : NodeAddress::fromNode($node)->toJson(),
             // the history of a page is only useful in full
             historyArguments: $documentId === null || $filter->documentId !== null ? [] : HistoryFilter::create()->withDocument($documentId)->toArguments(),
-            entries: array_map(fn (Entry $entry) => $this->entry($contentRepository, $liveNodes, $entry), $entries),
+            entries: array_map(fn (Entry $entry) => $this->entry($contentRepository, $liveNodes, $filter, $entry), $entries),
         );
     }
 
-    private function entry(ContentRepository $contentRepository, LiveNodes $liveNodes, Entry $entry): EntryItem
+    private function entry(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, Entry $entry): EntryItem
     {
         $visibility = $liveNodes->visibility($entry->nodeAggregateId, array_keys($entry->dimensions));
         $changes = [];
         if ($visibility === NodeVisibility::Everything) {
             foreach ($entry->changes as $change) {
-                $changes[] = $this->changeRenderer->render($change, $entry->nodeTypeName, $contentRepository, $liveNodes);
+                $item = $this->changeRenderer->render($change, $entry->nodeTypeName, $contentRepository, $liveNodes);
+                $changes[] = $this->restorer->canRestore($contentRepository, $liveNodes, $entry, $change)
+                    ? $item->withRestoreArguments([
+                        'changeset' => $entry->changesetId,
+                        'entry' => $entry->sequenceNumber,
+                        'change' => $change->key(),
+                        ...$filter->toArguments(),
+                    ])
+                    : $item;
             }
         }
         $nodeTypeLabel = $this->labels->nodeType($contentRepository, $entry->nodeTypeName);
