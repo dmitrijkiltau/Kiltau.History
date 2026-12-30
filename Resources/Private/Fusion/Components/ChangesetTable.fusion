@@ -62,13 +62,13 @@ prototype(Kiltau.History:Component.ChangesetTableRow) < prototype(Neos.Fusion:Co
         <time datetime={Date.format(props.changeset.recordedAt, 'c')}>{Date.format(props.changeset.recordedAt, 'Y-m-d H:i')}</time>
       </td>
       <td>{String.htmlSpecialChars(props.changeset.person)}</td>
-      <td>
+      <td data-label={props.changeset.sourceWorkspace ? private.i18n.id('list.workspace').translate() : null}>
         <span @if={props.changeset.sourceWorkspace}>{String.htmlSpecialChars(props.changeset.sourceWorkspace)}</span>
         <span @if={!props.changeset.sourceWorkspace} class="history-subtle" title={private.i18n.id('list.directHint').translate()}>
           {private.i18n.id('list.direct').translate()}
         </span>
       </td>
-      <td @if={props.showSites}>{String.htmlSpecialChars(Array.join(props.changeset.siteNames, ', '))}</td>
+      <td @if={props.showSites} data-label={private.i18n.id('list.site').translate()}>{String.htmlSpecialChars(Array.join(props.changeset.siteNames, ', '))}</td>
       <td class="history-documents-column">
         {String.htmlSpecialChars(Array.join(props.changeset.documentLabels, ', '))}
         <span @if={props.changeset.moreDocuments > 0} class="history-subtle">

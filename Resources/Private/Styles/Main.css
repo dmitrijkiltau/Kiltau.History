@@ -190,3 +190,114 @@
   gap: var(--spacing-Full);
   margin-top: var(--spacing-Full);
 }
+
+@media (max-width: 767px) {
+  .neos.neos-module .history-filter {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+
+    select,
+    input[type="date"] {
+      width: 100%;
+    }
+
+    .neos-checkbox {
+      grid-column: 1 / -1;
+    }
+
+    .history-filter__reset {
+      justify-self: start;
+    }
+  }
+
+  /* each row of the list becomes a block: the pages first, then when, who and where */
+  .history-table {
+    display: block;
+
+    > thead {
+      display: none;
+    }
+
+    > tbody,
+    > tbody > tr.history-details:not([hidden]),
+    > tbody > tr.history-details > td {
+      display: block;
+    }
+
+    > tbody > tr:not(.history-details) {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--spacing-Full);
+      padding: var(--spacing-Half) var(--spacing-Half) var(--spacing-Half) calc(var(--unit) + var(--spacing-Half));
+      border-top: 1px solid var(--grayDark);
+      background-color: var(--grayMedium);
+
+      > td {
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        line-height: 20px;
+        white-space: normal;
+        color: var(--textSubtleLight);
+      }
+
+      > td[data-label]::before {
+        content: attr(data-label) ": ";
+      }
+
+      > td.history-documents-column {
+        order: -1;
+        flex-basis: 100%;
+        color: inherit;
+      }
+
+      > td.history-toggle-column {
+        position: absolute;
+        inset: 0 auto 0 0;
+
+        .history-toggle {
+          height: 100%;
+        }
+      }
+    }
+
+    > tbody > tr.history-details > td {
+      padding: var(--spacing-Half);
+    }
+  }
+
+  .history-entry {
+    padding-inline: var(--spacing-Half);
+  }
+
+  .history-entry__author {
+    margin-left: 0;
+  }
+
+  /* the label gets a line of its own, above the values before and after */
+  .history-table .history-changes {
+    display: block;
+
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    thead th:first-child {
+      display: none;
+    }
+
+    tbody th {
+      grid-column: 1 / -1;
+      width: auto;
+    }
+  }
+}
