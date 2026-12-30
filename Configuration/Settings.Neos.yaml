@@ -1,0 +1,26 @@
+Neos:
+  Neos:
+    modules:
+      management:
+        submodules:
+          history:
+            label: 'Kiltau.History:Main:module.label'
+            description: 'Kiltau.History:Main:module.description'
+            controller: 'Kiltau\History\Controller\HistoryController'
+            icon: 'fas fa-history'
+            mainStylesheet: 'Lite'
+            additionalResources:
+              # htmx, its error messages and the shared module styles come with the workspace module
+              javaScripts:
+                HtmxLibrary: 'resource://Neos.Workspace.Ui/Public/Scripts/htmx.min.js'
+                Module: 'resource://Neos.Workspace.Ui/Public/Scripts/Module.js'
+                History: 'resource://Kiltau.History/Public/Scripts/Main.js'
+              styleSheets:
+                Module: 'resource://Neos.Workspace.Ui/Public/Styles/Module.css'
+                History: 'resource://Kiltau.History/Public/Styles/Main.css'
+
+    userInterface:
+      translation:
+        autoInclude:
+          Kiltau.History:
+            - Main

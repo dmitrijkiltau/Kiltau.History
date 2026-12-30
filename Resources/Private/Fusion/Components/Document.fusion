@@ -1,0 +1,60 @@
+##
+# The changes made to one document within a changeset
+#
+prototype(Kiltau.History:Component.Document) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\ViewModel\DocumentItem
+  document = null
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    backendUri = Neos.Fusion:ActionUri {
+      @if.exists = ${props.document.nodeAddress}
+      request = ${request.mainRequest}
+      package = 'Neos.Neos.Ui'
+      controller = 'Backend'
+      action = 'index'
+      arguments.node = ${props.document.nodeAddress}
+    }
+    historyUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+      arguments = ${props.document.historyArguments}
+    }
+  }
+
+  renderer = afx`
+    <section class="history-document">
+      <header>
+        <Neos.Workspace.Ui:Component.Icon icon={props.document.icon}/>
+        <h3>{String.htmlSpecialChars(props.document.label)}</h3>
+        <a
+          @if={Array.length(props.document.historyArguments) > 0}
+          class="neos-button"
+          href={private.historyUri}
+          title={private.i18n.id('details.history').translate()}
+          aria-label={private.i18n.id('details.history').translate()}
+          hx-get={private.historyUri}
+          hx-target="#history-module-content"
+          hx-select="#history-module-content"
+          hx-swap="outerHTML"
+          hx-push-url="true"
+        >
+          <Neos.Workspace.Ui:Component.Icon icon="history"/>
+        </a>
+        <a
+          @if={props.document.nodeAddress}
+          class="neos-button"
+          href={private.backendUri}
+          target="_blank"
+          title={private.i18n.id('details.open').translate()}
+          aria-label={private.i18n.id('details.open').translate()}
+        >
+          <Neos.Workspace.Ui:Component.Icon icon="external-link-alt"/>
+        </a>
+      </header>
+      <Neos.Fusion:Loop items={props.document.entries} itemName="entry">
+        <Kiltau.History:Component.Entry entry={entry}/>
+      </Neos.Fusion:Loop>
+    </section>
+  `
+}

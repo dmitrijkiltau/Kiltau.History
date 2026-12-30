@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.History" source-language="en" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>History</source>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Shows who changed what on the live site</source>
+      </trans-unit>
+
+      <trans-unit id="list.empty" xml:space="preserve">
+        <source>Nothing has been published yet.</source>
+      </trans-unit>
+
+      <trans-unit id="list.emptyFiltered" xml:space="preserve">
+        <source>No changes match these filters.</source>
+      </trans-unit>
+
+      <trans-unit id="list.published" xml:space="preserve">
+        <source>Published</source>
+      </trans-unit>
+
+      <trans-unit id="list.person" xml:space="preserve">
+        <source>By</source>
+      </trans-unit>
+
+      <trans-unit id="list.workspace" xml:space="preserve">
+        <source>Workspace</source>
+      </trans-unit>
+
+      <trans-unit id="list.documents" xml:space="preserve">
+        <source>Pages</source>
+      </trans-unit>
+
+      <trans-unit id="list.moreDocuments" xml:space="preserve">
+        <source>and {0} more</source>
+      </trans-unit>
+
+      <trans-unit id="list.toggle" xml:space="preserve">
+        <source>Show or hide changes</source>
+      </trans-unit>
+
+      <trans-unit id="list.direct" xml:space="preserve">
+        <source>Changed directly</source>
+      </trans-unit>
+
+      <trans-unit id="list.directHint" xml:space="preserve">
+        <source>Changed without publishing from a workspace, for example during setup or an import</source>
+      </trans-unit>
+
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filter</source>
+      </trans-unit>
+
+      <trans-unit id="filter.person" xml:space="preserve">
+        <source>Person</source>
+      </trans-unit>
+
+      <trans-unit id="filter.person.all" xml:space="preserve">
+        <source>Everyone</source>
+      </trans-unit>
+
+      <trans-unit id="filter.dimension" xml:space="preserve">
+        <source>Language</source>
+      </trans-unit>
+
+      <trans-unit id="filter.dimension.all" xml:space="preserve">
+        <source>All languages</source>
+      </trans-unit>
+
+      <trans-unit id="filter.from" xml:space="preserve">
+        <source>From</source>
+      </trans-unit>
+
+      <trans-unit id="filter.to" xml:space="preserve">
+        <source>To</source>
+      </trans-unit>
+
+      <trans-unit id="filter.technical" xml:space="preserve">
+        <source>Show technical changes</source>
+      </trans-unit>
+
+      <trans-unit id="filter.technicalHint" xml:space="preserve">
+        <source>Automatically created content, final clean-up of deleted content and changes to the site structure</source>
+      </trans-unit>
+
+      <trans-unit id="filter.reset" xml:space="preserve">
+        <source>Reset filters</source>
+      </trans-unit>
+
+      <trans-unit id="filter.document" xml:space="preserve">
+        <source>Only: {0}</source>
+      </trans-unit>
+
+      <trans-unit id="filter.document.remove" xml:space="preserve">
+        <source>Show all pages</source>
+      </trans-unit>
+
+      <trans-unit id="pagination.previous" xml:space="preserve">
+        <source>Previous page</source>
+      </trans-unit>
+
+      <trans-unit id="pagination.next" xml:space="preserve">
+        <source>Next page</source>
+      </trans-unit>
+
+      <trans-unit id="pagination.label" xml:space="preserve">
+        <source>Page {0} of {1}</source>
+      </trans-unit>
+
+      <trans-unit id="details.noEffect" xml:space="preserve">
+        <source>These changes cancelled each other out, so nothing is different.</source>
+      </trans-unit>
+
+      <trans-unit id="details.more" xml:space="preserve">
+        <source>Show more pages ({0})</source>
+      </trans-unit>
+
+      <trans-unit id="details.open" xml:space="preserve">
+        <source>Open page in a new tab</source>
+      </trans-unit>
+
+      <trans-unit id="details.history" xml:space="preserve">
+        <source>Show only the history of this page</source>
+      </trans-unit>
+
+      <trans-unit id="details.edited" xml:space="preserve">
+        <source>Edited by {0}</source>
+      </trans-unit>
+
+      <trans-unit id="details.before" xml:space="preserve">
+        <source>Before</source>
+      </trans-unit>
+
+      <trans-unit id="details.after" xml:space="preserve">
+        <source>After</source>
+      </trans-unit>
+
+      <trans-unit id="details.empty" xml:space="preserve">
+        <source>(empty)</source>
+      </trans-unit>
+
+      <trans-unit id="kind.created" xml:space="preserve">
+        <source>Created</source>
+      </trans-unit>
+
+      <trans-unit id="kind.translated" xml:space="preserve">
+        <source>Translated</source>
+      </trans-unit>
+
+      <trans-unit id="kind.changed" xml:space="preserve">
+        <source>Changed</source>
+      </trans-unit>
+
+      <trans-unit id="kind.moved" xml:space="preserve">
+        <source>Moved</source>
+      </trans-unit>
+
+      <trans-unit id="kind.type_changed" xml:space="preserve">
+        <source>Type changed</source>
+      </trans-unit>
+
+      <trans-unit id="kind.renamed" xml:space="preserve">
+        <source>Renamed</source>
+      </trans-unit>
+
+      <trans-unit id="kind.deleted" xml:space="preserve">
+        <source>Deleted</source>
+      </trans-unit>
+
+      <trans-unit id="kind.restored" xml:space="preserve">
+        <source>Restored</source>
+      </trans-unit>
+
+      <trans-unit id="kind.hidden" xml:space="preserve">
+        <source>Hidden</source>
+      </trans-unit>
+
+      <trans-unit id="kind.shown" xml:space="preserve">
+        <source>Shown</source>
+      </trans-unit>
+
+      <trans-unit id="kind.tagged" xml:space="preserve">
+        <source>Tag added</source>
+      </trans-unit>
+
+      <trans-unit id="kind.untagged" xml:space="preserve">
+        <source>Tag removed</source>
+      </trans-unit>
+
+      <trans-unit id="kind.purged" xml:space="preserve">
+        <source>Permanently removed</source>
+      </trans-unit>
+
+      <trans-unit id="kind.structure" xml:space="preserve">
+        <source>Site structure</source>
+      </trans-unit>
+
+      <trans-unit id="change.parent" xml:space="preserve">
+        <source>Location</source>
+      </trans-unit>
+
+      <trans-unit id="change.nodeType" xml:space="preserve">
+        <source>Type</source>
+      </trans-unit>
+
+      <trans-unit id="change.name" xml:space="preserve">
+        <source>Technical name</source>
+      </trans-unit>
+
+      <trans-unit id="change.tag" xml:space="preserve">
+        <source>Tag</source>
+      </trans-unit>
+
+      <trans-unit id="value.yes" xml:space="preserve">
+        <source>Yes</source>
+      </trans-unit>
+
+      <trans-unit id="value.no" xml:space="preserve">
+        <source>No</source>
+      </trans-unit>
+
+      <trans-unit id="value.unavailableNode" xml:space="preserve">
+        <source>(content that is not available)</source>
+      </trans-unit>
+
+      <trans-unit id="value.deletedAsset" xml:space="preserve">
+        <source>(deleted file)</source>
+      </trans-unit>
+
+      <trans-unit id="document.none" xml:space="preserve">
+        <source>Site</source>
+      </trans-unit>
+
+      <trans-unit id="document.untitled" xml:space="preserve">
+        <source>Untitled</source>
+      </trans-unit>
+
+      <trans-unit id="document.restricted" xml:space="preserve">
+        <source>Restricted content</source>
+      </trans-unit>
+
+      <trans-unit id="notice.restricted" xml:space="preserve">
+        <source>You are not allowed to see this content.</source>
+      </trans-unit>
+
+      <trans-unit id="notice.deleted" xml:space="preserve">
+        <source>This content was deleted. Only administrators can see its values.</source>
+      </trans-unit>
+
+      <trans-unit id="person.system" xml:space="preserve">
+        <source>System</source>
+      </trans-unit>
+
+      <trans-unit id="person.deleted" xml:space="preserve">
+        <source>Deleted user</source>
+      </trans-unit>
+
+      <trans-unit id="person.unknown" xml:space="preserve">
+        <source>Unknown</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

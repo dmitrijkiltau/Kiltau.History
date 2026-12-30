@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.History" source-language="en" target-language="de" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>History</source>
+        <target>Verlauf</target>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Shows who changed what on the live site</source>
+        <target>Zeigt, wer was auf der Live-Website geändert hat</target>
+      </trans-unit>
+
+      <trans-unit id="list.empty" xml:space="preserve">
+        <source>Nothing has been published yet.</source>
+        <target>Es wurde noch nichts veröffentlicht.</target>
+      </trans-unit>
+
+      <trans-unit id="list.emptyFiltered" xml:space="preserve">
+        <source>No changes match these filters.</source>
+        <target>Keine Änderungen entsprechen diesen Filtern.</target>
+      </trans-unit>
+
+      <trans-unit id="list.published" xml:space="preserve">
+        <source>Published</source>
+        <target>Veröffentlicht</target>
+      </trans-unit>
+
+      <trans-unit id="list.person" xml:space="preserve">
+        <source>By</source>
+        <target>Von</target>
+      </trans-unit>
+
+      <trans-unit id="list.workspace" xml:space="preserve">
+        <source>Workspace</source>
+        <target>Arbeitsbereich</target>
+      </trans-unit>
+
+      <trans-unit id="list.documents" xml:space="preserve">
+        <source>Pages</source>
+        <target>Seiten</target>
+      </trans-unit>
+
+      <trans-unit id="list.moreDocuments" xml:space="preserve">
+        <source>and {0} more</source>
+        <target>und {0} weitere</target>
+      </trans-unit>
+
+      <trans-unit id="list.toggle" xml:space="preserve">
+        <source>Show or hide changes</source>
+        <target>Änderungen ein- oder ausblenden</target>
+      </trans-unit>
+
+      <trans-unit id="list.direct" xml:space="preserve">
+        <source>Changed directly</source>
+        <target>Direkt geändert</target>
+      </trans-unit>
+
+      <trans-unit id="list.directHint" xml:space="preserve">
+        <source>Changed without publishing from a workspace, for example during setup or an import</source>
+        <target>Ohne Veröffentlichung aus einem Arbeitsbereich geändert, zum Beispiel bei der Einrichtung oder einem Import</target>
+      </trans-unit>
+
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filter</source>
+        <target>Filter</target>
+      </trans-unit>
+
+      <trans-unit id="filter.person" xml:space="preserve">
+        <source>Person</source>
+        <target>Person</target>
+      </trans-unit>
+
+      <trans-unit id="filter.person.all" xml:space="preserve">
+        <source>Everyone</source>
+        <target>Alle Personen</target>
+      </trans-unit>
+
+      <trans-unit id="filter.dimension" xml:space="preserve">
+        <source>Language</source>
+        <target>Sprache</target>
+      </trans-unit>
+
+      <trans-unit id="filter.dimension.all" xml:space="preserve">
+        <source>All languages</source>
+        <target>Alle Sprachen</target>
+      </trans-unit>
+
+      <trans-unit id="filter.from" xml:space="preserve">
+        <source>From</source>
+        <target>Von</target>
+      </trans-unit>
+
+      <trans-unit id="filter.to" xml:space="preserve">
+        <source>To</source>
+        <target>Bis</target>
+      </trans-unit>
+
+      <trans-unit id="filter.technical" xml:space="preserve">
+        <source>Show technical changes</source>
+        <target>Technische Änderungen anzeigen</target>
+      </trans-unit>
+
+      <trans-unit id="filter.technicalHint" xml:space="preserve">
+        <source>Automatically created content, final clean-up of deleted content and changes to the site structure</source>
+        <target>Automatisch angelegte Inhalte, endgültiges Aufräumen gelöschter Inhalte und Änderungen am Aufbau der Website</target>
+      </trans-unit>
+
+      <trans-unit id="filter.reset" xml:space="preserve">
+        <source>Reset filters</source>
+        <target>Filter zurücksetzen</target>
+      </trans-unit>
+
+      <trans-unit id="filter.document" xml:space="preserve">
+        <source>Only: {0}</source>
+        <target>Nur: {0}</target>
+      </trans-unit>
+
+      <trans-unit id="filter.document.remove" xml:space="preserve">
+        <source>Show all pages</source>
+        <target>Alle Seiten anzeigen</target>
+      </trans-unit>
+
+      <trans-unit id="pagination.previous" xml:space="preserve">
+        <source>Previous page</source>
+        <target>Vorherige Seite</target>
+      </trans-unit>
+
+      <trans-unit id="pagination.next" xml:space="preserve">
+        <source>Next page</source>
+        <target>Nächste Seite</target>
+      </trans-unit>
+
+      <trans-unit id="pagination.label" xml:space="preserve">
+        <source>Page {0} of {1}</source>
+        <target>Seite {0} von {1}</target>
+      </trans-unit>
+
+      <trans-unit id="details.noEffect" xml:space="preserve">
+        <source>These changes cancelled each other out, so nothing is different.</source>
+        <target>Diese Änderungen haben sich gegenseitig aufgehoben, es ist also nichts anders.</target>
+      </trans-unit>
+
+      <trans-unit id="details.more" xml:space="preserve">
+        <source>Show more pages ({0})</source>
+        <target>Weitere Seiten anzeigen ({0})</target>
+      </trans-unit>
+
+      <trans-unit id="details.open" xml:space="preserve">
+        <source>Open page in a new tab</source>
+        <target>Seite in neuem Tab öffnen</target>
+      </trans-unit>
+
+      <trans-unit id="details.history" xml:space="preserve">
+        <source>Show only the history of this page</source>
+        <target>Nur den Verlauf dieser Seite anzeigen</target>
+      </trans-unit>
+
+      <trans-unit id="details.edited" xml:space="preserve">
+        <source>Edited by {0}</source>
+        <target>Bearbeitet von {0}</target>
+      </trans-unit>
+
+      <trans-unit id="details.before" xml:space="preserve">
+        <source>Before</source>
+        <target>Vorher</target>
+      </trans-unit>
+
+      <trans-unit id="details.after" xml:space="preserve">
+        <source>After</source>
+        <target>Nachher</target>
+      </trans-unit>
+
+      <trans-unit id="details.empty" xml:space="preserve">
+        <source>(empty)</source>
+        <target>(leer)</target>
+      </trans-unit>
+
+      <trans-unit id="kind.created" xml:space="preserve">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.translated" xml:space="preserve">
+        <source>Translated</source>
+        <target>Übersetzt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.changed" xml:space="preserve">
+        <source>Changed</source>
+        <target>Geändert</target>
+      </trans-unit>
+
+      <trans-unit id="kind.moved" xml:space="preserve">
+        <source>Moved</source>
+        <target>Verschoben</target>
+      </trans-unit>
+
+      <trans-unit id="kind.type_changed" xml:space="preserve">
+        <source>Type changed</source>
+        <target>Typ geändert</target>
+      </trans-unit>
+
+      <trans-unit id="kind.renamed" xml:space="preserve">
+        <source>Renamed</source>
+        <target>Umbenannt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.deleted" xml:space="preserve">
+        <source>Deleted</source>
+        <target>Gelöscht</target>
+      </trans-unit>
+
+      <trans-unit id="kind.restored" xml:space="preserve">
+        <source>Restored</source>
+        <target>Wiederhergestellt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.hidden" xml:space="preserve">
+        <source>Hidden</source>
+        <target>Ausgeblendet</target>
+      </trans-unit>
+
+      <trans-unit id="kind.shown" xml:space="preserve">
+        <source>Shown</source>
+        <target>Eingeblendet</target>
+      </trans-unit>
+
+      <trans-unit id="kind.tagged" xml:space="preserve">
+        <source>Tag added</source>
+        <target>Tag hinzugefügt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.untagged" xml:space="preserve">
+        <source>Tag removed</source>
+        <target>Tag entfernt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.purged" xml:space="preserve">
+        <source>Permanently removed</source>
+        <target>Endgültig entfernt</target>
+      </trans-unit>
+
+      <trans-unit id="kind.structure" xml:space="preserve">
+        <source>Site structure</source>
+        <target>Aufbau der Website</target>
+      </trans-unit>
+
+      <trans-unit id="change.parent" xml:space="preserve">
+        <source>Location</source>
+        <target>Position</target>
+      </trans-unit>
+
+      <trans-unit id="change.nodeType" xml:space="preserve">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+
+      <trans-unit id="change.name" xml:space="preserve">
+        <source>Technical name</source>
+        <target>Technischer Name</target>
+      </trans-unit>
+
+      <trans-unit id="change.tag" xml:space="preserve">
+        <source>Tag</source>
+        <target>Tag</target>
+      </trans-unit>
+
+      <trans-unit id="value.yes" xml:space="preserve">
+        <source>Yes</source>
+        <target>Ja</target>
+      </trans-unit>
+
+      <trans-unit id="value.no" xml:space="preserve">
+        <source>No</source>
+        <target>Nein</target>
+      </trans-unit>
+
+      <trans-unit id="value.unavailableNode" xml:space="preserve">
+        <source>(content that is not available)</source>
+        <target>(nicht verfügbarer Inhalt)</target>
+      </trans-unit>
+
+      <trans-unit id="value.deletedAsset" xml:space="preserve">
+        <source>(deleted file)</source>
+        <target>(gelöschte Datei)</target>
+      </trans-unit>
+
+      <trans-unit id="document.none" xml:space="preserve">
+        <source>Site</source>
+        <target>Website</target>
+      </trans-unit>
+
+      <trans-unit id="document.untitled" xml:space="preserve">
+        <source>Untitled</source>
+        <target>Ohne Titel</target>
+      </trans-unit>
+
+      <trans-unit id="document.restricted" xml:space="preserve">
+        <source>Restricted content</source>
+        <target>Geschützter Inhalt</target>
+      </trans-unit>
+
+      <trans-unit id="notice.restricted" xml:space="preserve">
+        <source>You are not allowed to see this content.</source>
+        <target>Sie dürfen diesen Inhalt nicht sehen.</target>
+      </trans-unit>
+
+      <trans-unit id="notice.deleted" xml:space="preserve">
+        <source>This content was deleted. Only administrators can see its values.</source>
+        <target>Dieser Inhalt wurde gelöscht. Nur Administratoren können seine Werte sehen.</target>
+      </trans-unit>
+
+      <trans-unit id="person.system" xml:space="preserve">
+        <source>System</source>
+        <target>System</target>
+      </trans-unit>
+
+      <trans-unit id="person.deleted" xml:space="preserve">
+        <source>Deleted user</source>
+        <target>Gelöschter Benutzer</target>
+      </trans-unit>
+
+      <trans-unit id="person.unknown" xml:space="preserve">
+        <source>Unknown</source>
+        <target>Unbekannt</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

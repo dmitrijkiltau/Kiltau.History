@@ -1,0 +1,118 @@
+prototype(Kiltau.History:Component.Filter) < prototype(Neos.Fusion:Component) {
+  /// \Kiltau\History\Domain\HistoryFilter
+  filter = null
+  /// array<string,string> names by user id
+  persons = ${{}}
+  /// array<string,string> labels by dimension space point hash
+  dimensions = ${{}}
+  /// string|null title of the document the list is restricted to
+  documentLabel = null
+  /// array<string,string>
+  withoutDocumentArguments = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    indexUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+    }
+    withoutDocumentUri = Neos.Fusion:ActionUri {
+      action = 'index'
+      format = 'html'
+      arguments = ${props.withoutDocumentArguments}
+    }
+  }
+
+  renderer = afx`
+    <form
+      class="history-filter"
+      action={private.indexUri}
+      method="get"
+      aria-label={private.i18n.id('filter.label').translate()}
+      hx-get={private.indexUri}
+      hx-trigger="change, submit"
+      hx-target="#history-results"
+      hx-select="#history-results"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
+      <input @if={props.filter.documentId} type="hidden" name="moduleArguments[document]" value={props.filter.documentId}/>
+      <label>
+        <span>{private.i18n.id('filter.person').translate()}</span>
+        <Kiltau.History:Component.Select
+          name="moduleArguments[person]"
+          emptyLabel={private.i18n.id('filter.person.all').translate()}
+          options={props.persons}
+          value={props.filter.personId}
+        />
+      </label>
+      <label @if={Array.length(props.dimensions) > 1}>
+        <span>{private.i18n.id('filter.dimension').translate()}</span>
+        <Kiltau.History:Component.Select
+          name="moduleArguments[dimension]"
+          emptyLabel={private.i18n.id('filter.dimension.all').translate()}
+          options={props.dimensions}
+          value={props.filter.dimension}
+        />
+      </label>
+      <label>
+        <span>{private.i18n.id('filter.from').translate()}</span>
+        <input type="date" name="moduleArguments[from]" value={props.filter.from}/>
+      </label>
+      <label>
+        <span>{private.i18n.id('filter.to').translate()}</span>
+        <input type="date" name="moduleArguments[to]" value={props.filter.to}/>
+      </label>
+      <label class="neos-checkbox" title={private.i18n.id('filter.technicalHint').translate()}>
+        <input type="checkbox" name="moduleArguments[technical]" value="1" checked={props.filter.includeTechnical}/><span></span>
+        {private.i18n.id('filter.technical').translate()}
+      </label>
+      <a
+        class="neos-button history-filter__reset"
+        href={private.indexUri}
+        hx-get={private.indexUri}
+        hx-target="#history-module-content"
+        hx-select="#history-module-content"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        hx-params="none"
+      >
+        {private.i18n.id('filter.reset').translate()}
+      </a>
+    </form>
+    <p @if={props.documentLabel} class="history-document-filter">
+      <Neos.Workspace.Ui:Component.Icon icon="filter"/>
+      <span>{String.htmlSpecialChars(private.i18n.id('filter.document').arguments([props.documentLabel]).translate())}</span>
+      <a
+        class="neos-button"
+        href={private.withoutDocumentUri}
+        title={private.i18n.id('filter.document.remove').translate()}
+        aria-label={private.i18n.id('filter.document.remove').translate()}
+        hx-get={private.withoutDocumentUri}
+        hx-target="#history-module-content"
+        hx-select="#history-module-content"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+      >
+        <Neos.Workspace.Ui:Component.Icon icon="times"/>
+      </a>
+    </p>
+  `
+}
+
+prototype(Kiltau.History:Component.Select) < prototype(Neos.Fusion:Component) {
+  name = ''
+  emptyLabel = ''
+  /// array<string,string> labels by value
+  options = ${{}}
+  value = null
+
+  renderer = afx`
+    <select name={props.name}>
+      <option value="">{props.emptyLabel}</option>
+      <Neos.Fusion:Loop items={props.options} itemKey="optionValue" itemName="optionLabel">
+        <option value={optionValue} selected={optionValue == props.value}>{String.htmlSpecialChars(optionLabel)}</option>
+      </Neos.Fusion:Loop>
+    </select>
+  `
+}

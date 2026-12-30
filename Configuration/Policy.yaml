@@ -1,0 +1,11 @@
+privilegeTargets:
+  'Neos\Neos\Security\Authorization\Privilege\ModulePrivilege':
+    'Kiltau.History:Backend.Module.Management.History':
+      label: General access to the history module
+      matcher: 'management/history'
+
+roles:
+  'Neos.Neos:AbstractEditor':
+    privileges:
+      - privilegeTarget: 'Kiltau.History:Backend.Module.Management.History'
+        permission: GRANT

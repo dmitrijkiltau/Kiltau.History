@@ -1,0 +1,26 @@
+{
+    "name": "kiltau/history",
+    "type": "neos-package",
+    "description": "Backend module that shows who changed what on the live site",
+    "license": "MIT",
+    "require": {
+        "neos/neos": "^9.2",
+        "neos/workspace-ui": "^9.2",
+        "neos/diff": "^9.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kiltau\\History\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kiltau\\History\\Tests\\": "Tests/"
+        }
+    },
+    "extra": {
+        "neos": {
+            "package-key": "Kiltau.History"
+        }
+    }
+}

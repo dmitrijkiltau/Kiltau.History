@@ -1,0 +1,7 @@
+Neos:
+  ContentRepositoryRegistry:
+    presets:
+      default:
+        projections:
+          'Kiltau.History:HistoryProjection':
+            factoryObjectName: Kiltau\History\Projection\HistoryProjectionFactory
