@@ -138,18 +138,18 @@
       </trans-unit>
 
       <trans-unit id="pagination.previous" xml:space="preserve">
-        <source>Previous page</source>
-        <target>Vorherige Seite</target>
+        <source>Newer changes</source>
+        <target>Neuere Änderungen</target>
       </trans-unit>
 
       <trans-unit id="pagination.next" xml:space="preserve">
-        <source>Next page</source>
-        <target>Nächste Seite</target>
+        <source>Older changes</source>
+        <target>Ältere Änderungen</target>
       </trans-unit>
 
       <trans-unit id="pagination.label" xml:space="preserve">
-        <source>Page {0} of {1}</source>
-        <target>Seite {0} von {1}</target>
+        <source>Page {0}</source>
+        <target>Seite {0}</target>
       </trans-unit>
 
       <trans-unit id="details.noEffect" xml:space="preserve">

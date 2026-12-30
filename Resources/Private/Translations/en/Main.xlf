@@ -111,15 +111,15 @@
       </trans-unit>
 
       <trans-unit id="pagination.previous" xml:space="preserve">
-        <source>Previous page</source>
+        <source>Newer changes</source>
       </trans-unit>
 
       <trans-unit id="pagination.next" xml:space="preserve">
-        <source>Next page</source>
+        <source>Older changes</source>
       </trans-unit>
 
       <trans-unit id="pagination.label" xml:space="preserve">
-        <source>Page {0} of {1}</source>
+        <source>Page {0}</source>
       </trans-unit>
 
       <trans-unit id="details.noEffect" xml:space="preserve">

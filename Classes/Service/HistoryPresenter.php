@@ -66,14 +66,16 @@ class HistoryPresenter
 
     /**
      * @param array<string,string> $siteNames names by site node id, empty if the list shows no sites
-     * @return list<ChangesetItem>
+     * @return array{items: list<ChangesetItem>, hasOlder: bool}
      */
     public function changesets(ContentRepository $contentRepository, LiveNodes $liveNodes, HistoryFilter $filter, array $siteNames, int $limit, int $offset): array
     {
         $finder = $contentRepository->projectionState(HistoryFinder::class);
-        $changesets = $finder->findChangesets($filter, $limit, $offset);
+        // one more than shown tells whether there are older ones, without counting all of them
+        $found = $finder->findChangesets($filter, $limit + 1, $offset);
+        $changesets = array_slice($found, 0, $limit);
         $documents = $finder->findDocuments(array_map(static fn (Changeset $changeset) => $changeset->id, $changesets), $filter);
-        return array_map(function (Changeset $changeset) use ($contentRepository, $liveNodes, $filter, $siteNames, $documents) {
+        $items = array_map(function (Changeset $changeset) use ($contentRepository, $liveNodes, $filter, $siteNames, $documents) {
             $changesetDocuments = $documents[$changeset->id] ?? [];
             $firstDocuments = array_slice($changesetDocuments, 0, self::DOCUMENTS_PER_CHANGESET);
             return new ChangesetItem(
@@ -93,6 +95,7 @@ class HistoryPresenter
                 detailsArguments: ['changeset' => $changeset->id, ...$filter->toArguments()],
             );
         }, $changesets);
+        return ['items' => $items, 'hasOlder' => count($found) > $limit];
     }
 
     /**

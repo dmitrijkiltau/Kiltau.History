@@ -28,22 +28,20 @@ final readonly class HistoryFinder implements ProjectionStateInterface
     ) {
     }
 
-    public function countChangesets(HistoryFilter $filter): int
-    {
-        return (int)$this->entryQuery($filter)
-            ->select('COUNT(DISTINCT c.id)')
-            ->executeQuery()
-            ->fetchOne();
-    }
-
     /**
      * @return list<Changeset> newest first
      */
     public function findChangesets(HistoryFilter $filter, int $limit, int $offset): array
     {
-        $rows = $this->entryQuery($filter)
-            ->select('DISTINCT c.id, c.sequence_number, c.recorded_at, c.user_id, c.source_workspace')
-            ->orderBy('c.sequence_number', 'DESC')
+        $columns = 'c.id, c.sequence_number, c.recorded_at, c.user_id, c.source_workspace';
+        // The history of one document is found fastest by the index on document_id. Everything else is read in the
+        // order of publication until the limit is reached, which is slow only if the filter matches very little.
+        $query = $filter->documentId === null
+            ? $this->changesetQuery($filter)->select($columns)
+            : $this->entryQuery($filter)->select('DISTINCT ' . $columns);
+        $rows = $query
+            ->orderBy('c.recorded_at', 'DESC')
+            ->addOrderBy('c.sequence_number', 'DESC')
             ->setMaxResults($limit)
             ->setFirstResult($offset)
             ->executeQuery()
@@ -129,11 +127,18 @@ final readonly class HistoryFinder implements ProjectionStateInterface
      */
     public function findPersonIds(array $hiddenSiteIds = []): array
     {
-        $rows = $this->entryQuery(HistoryFilter::create(includeTechnical: true)->withHiddenSites($hiddenSiteIds))
-            ->select('DISTINCT e.author_id, c.user_id')
-            ->executeQuery()
-            ->fetchAllNumeric();
-        $personIds = array_merge(...$rows);
+        // two queries, because joining entries and changesets reads the whole history
+        $filter = HistoryFilter::create(includeTechnical: true)->withHiddenSites($hiddenSiteIds);
+        $authors = $this->dbal->createQueryBuilder()->from($this->tables->entry, 'e');
+        $this->restrictEntries($authors, $filter);
+        // every changeset has entries, so they only need to be joined to leave sites out
+        $publishers = $hiddenSiteIds === []
+            ? $this->dbal->createQueryBuilder()->from($this->tables->changeset, 'c')
+            : $this->entryQuery($filter);
+        $personIds = array_merge(
+            $authors->select('DISTINCT e.author_id')->executeQuery()->fetchFirstColumn(),
+            $publishers->select('DISTINCT c.user_id')->executeQuery()->fetchFirstColumn(),
+        );
         return array_values(array_unique(array_filter($personIds, static fn (?string $personId) => $personId !== null)));
     }
 
@@ -152,11 +157,44 @@ final readonly class HistoryFinder implements ProjectionStateInterface
         return $label === false ? null : $label;
     }
 
+    /**
+     * The matching entries, joined with their changesets
+     */
     private function entryQuery(HistoryFilter $filter): QueryBuilder
     {
         $query = $this->dbal->createQueryBuilder()
             ->from($this->tables->entry, 'e')
             ->innerJoin('e', $this->tables->changeset, 'c', 'c.id = e.changeset_id');
+        $this->restrictEntries($query, $filter);
+        $this->restrictDates($query, $filter);
+        return $query;
+    }
+
+    /**
+     * The changesets with at least one matching entry. The subquery is compared with a value on purpose: MariaDB turns
+     * EXISTS and IN into a join, and then reads the whole history before it can sort it.
+     */
+    private function changesetQuery(HistoryFilter $filter): QueryBuilder
+    {
+        $entries = $this->dbal->createQueryBuilder()
+            ->select('1')
+            ->from($this->tables->entry, 'e')
+            ->where('e.changeset_id = c.id')
+            ->setMaxResults(1);
+        $this->restrictEntries($entries, $filter);
+        $query = $this->dbal->createQueryBuilder()
+            ->from($this->tables->changeset, 'c')
+            ->where('(' . $entries->getSQL() . ') = 1')
+            ->setParameters($entries->getParameters(), $entries->getParameterTypes());
+        $this->restrictDates($query, $filter);
+        return $query;
+    }
+
+    /**
+     * Expects the entries as "e", and the changesets as "c" if a person is filtered for
+     */
+    private function restrictEntries(QueryBuilder $query, HistoryFilter $filter): void
+    {
         if (!$filter->includeTechnical) {
             $query->andWhere('e.is_technical = 0');
         }
@@ -176,13 +214,16 @@ final readonly class HistoryFinder implements ProjectionStateInterface
         if ($filter->documentId !== null) {
             $query->andWhere('e.document_id = :documentId')->setParameter('documentId', $filter->documentId);
         }
+    }
+
+    private function restrictDates(QueryBuilder $query, HistoryFilter $filter): void
+    {
         if ($filter->fromDate() !== null) {
             $query->andWhere('c.recorded_at >= :from')->setParameter('from', self::formatDate($filter->fromDate()));
         }
         if ($filter->untilDate() !== null) {
             $query->andWhere('c.recorded_at < :until')->setParameter('until', self::formatDate($filter->untilDate()));
         }
-        return $query;
     }
 
     private static function formatDate(\DateTimeImmutable $date): string

@@ -67,10 +67,10 @@ final class HistoryProjectionTest extends TestCase
     public function onlyLiveEventsAreRecorded(): void
     {
         $this->create('home', title: 'Home', workspace: 'user-jane');
-        self::assertSame(0, $this->finder->countChangesets($this->filter()));
+        self::assertSame(0, $this->countChangesets($this->filter()));
 
         $this->create('home', title: 'Home');
-        self::assertSame(1, $this->finder->countChangesets($this->filter()));
+        self::assertSame(1, $this->countChangesets($this->filter()));
     }
 
     #[Test]
@@ -136,7 +136,7 @@ final class HistoryProjectionTest extends TestCase
         self::assertSame('Home', $this->entries('edit-en')[0]->changes[0]->before['value']);
 
         $german = HistoryFilter::create(dimension: DimensionSpacePoint::fromArray(self::DE)->hash);
-        self::assertSame(2, $this->finder->countChangesets($german));
+        self::assertSame(2, $this->countChangesets($german));
     }
 
     #[Test]
@@ -258,7 +258,7 @@ final class HistoryProjectionTest extends TestCase
         $this->tag('unknown', 'removed', 'delete');
         $this->remove('unknown', 'remove');
 
-        self::assertSame(4, $this->finder->countChangesets($this->filter()));
+        self::assertSame(4, $this->countChangesets($this->filter()));
         self::assertNull($this->entries('edit')[0]->label);
     }
 
@@ -279,12 +279,12 @@ final class HistoryProjectionTest extends TestCase
         $this->create('home', title: 'Home', correlation: 'one', user: 'jane');
         $this->create('about', parent: 'home', title: 'About', correlation: 'two', user: 'john');
 
-        self::assertSame(1, $this->finder->countChangesets(HistoryFilter::create(personId: 'jane')));
-        self::assertSame(1, $this->finder->countChangesets(HistoryFilter::create(documentId: 'about')));
-        self::assertSame(0, $this->finder->countChangesets(HistoryFilter::create(personId: 'jane', documentId: 'about')));
-        self::assertSame(2, $this->finder->countChangesets(HistoryFilter::create(from: '2026-01-01', to: '2026-01-01')));
-        self::assertSame(0, $this->finder->countChangesets(HistoryFilter::create(from: '2026-01-02')));
-        self::assertSame(0, $this->finder->countChangesets(HistoryFilter::create(to: '2025-12-31')));
+        self::assertSame(1, $this->countChangesets(HistoryFilter::create(personId: 'jane')));
+        self::assertSame(1, $this->countChangesets(HistoryFilter::create(documentId: 'about')));
+        self::assertSame(0, $this->countChangesets(HistoryFilter::create(personId: 'jane', documentId: 'about')));
+        self::assertSame(2, $this->countChangesets(HistoryFilter::create(from: '2026-01-01', to: '2026-01-01')));
+        self::assertSame(0, $this->countChangesets(HistoryFilter::create(from: '2026-01-02')));
+        self::assertSame(0, $this->countChangesets(HistoryFilter::create(to: '2025-12-31')));
         self::assertSame('About', $this->finder->findDocuments(['one', 'two'], $this->filter())['two'][0]->label);
     }
 
@@ -301,7 +301,7 @@ final class HistoryProjectionTest extends TestCase
         self::assertSame('second', $this->entries('two')[0]->siteId);
         self::assertNull($this->entries('create-sites', technical: true)[0]->siteId);
         self::assertEqualsCanonicalizing(['first', 'second'], $this->finder->findSiteIds());
-        self::assertSame(3, $this->finder->countChangesets(HistoryFilter::create(siteId: 'first')));
+        self::assertSame(3, $this->countChangesets(HistoryFilter::create(siteId: 'first')));
 
         $this->move('text', 'contact', 'move');
         self::assertSame('second', $this->entries('move')[0]->siteId);
@@ -318,15 +318,34 @@ final class HistoryProjectionTest extends TestCase
 
         $filter = HistoryFilter::create()->withHiddenSites(['second']);
         self::assertSame(['publish', 'create-first'], array_map(static fn ($changeset) => $changeset->id, $this->finder->findChangesets($filter, 10, 0)));
-        self::assertSame(2, $this->finder->countChangesets($filter));
+        self::assertSame(2, $this->countChangesets($filter));
         self::assertSame(['open'], array_map(static fn ($document) => $document->id, $this->finder->findDocuments(['publish'], $filter)['publish']));
         self::assertCount(1, $this->finder->findEntries('publish', $filter));
         self::assertSame([], $this->finder->findEntries('other', $filter));
         self::assertSame(['jane'], $this->finder->findPersonIds(['second']));
         self::assertNull($this->finder->findLatestDocumentLabel('secret', ['second']));
         self::assertSame('Secret', $this->finder->findLatestDocumentLabel('secret'));
-        self::assertSame(0, $this->finder->countChangesets(HistoryFilter::create(siteId: 'second')->withHiddenSites(['second'])));
+        self::assertSame(0, $this->countChangesets(HistoryFilter::create(siteId: 'second')->withHiddenSites(['second'])));
         self::assertArrayNotHasKey('hiddenSiteIds', $filter->toArguments());
+    }
+
+    #[Test]
+    public function changesetsAreListedNewestFirstAndOnce(): void
+    {
+        $this->create('home', title: 'Home', correlation: 'one', user: 'jane');
+        $this->create('about', parent: 'home', title: 'About', correlation: 'two', user: 'jane');
+        $this->setProperties('about', ['title' => 'Us'], 'two', user: 'jane');
+        $this->create('contact', parent: 'home', title: 'Contact', correlation: 'three', user: 'jane');
+        $this->publish('one', user: 'john', source: 'review');
+
+        $ids = static fn (array $changesets) => array_map(static fn ($changeset) => $changeset->id, $changesets);
+        self::assertSame(['three', 'two'], $ids($this->finder->findChangesets($this->filter(), 2, 0)));
+        self::assertSame(['one'], $ids($this->finder->findChangesets($this->filter(), 2, 2)));
+        self::assertSame(['two'], $ids($this->finder->findChangesets(HistoryFilter::create(documentId: 'about'), 10, 0)));
+        // john only published, jane only edited it
+        self::assertSame(['one'], $ids($this->finder->findChangesets(HistoryFilter::create(personId: 'john'), 10, 0)));
+        self::assertEqualsCanonicalizing(['jane', 'john'], $this->finder->findPersonIds());
+        self::assertEqualsCanonicalizing(['jane', 'john'], $this->finder->findPersonIds(['elsewhere']));
     }
 
     #[Test]
@@ -382,6 +401,11 @@ final class HistoryProjectionTest extends TestCase
         foreach ($siteIds as $siteId) {
             $this->create($siteId, parent: 'sites', title: ucfirst($siteId));
         }
+    }
+
+    private function countChangesets(HistoryFilter $filter): int
+    {
+        return count($this->finder->findChangesets($filter, 100, 0));
     }
 
     private function filter(): HistoryFilter

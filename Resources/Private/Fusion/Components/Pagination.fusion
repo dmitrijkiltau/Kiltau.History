@@ -1,10 +1,10 @@
 prototype(Kiltau.History:Component.Pagination) < prototype(Neos.Fusion:Component) {
   page = 1
-  numberOfPages = 1
+  hasOlder = false
   /// array<string,string>
   filterArguments = ${{}}
 
-  @if.hasSeveralPages = ${this.numberOfPages > 1}
+  @if.hasSeveralPages = ${this.page > 1 || this.hasOlder}
 
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
 
@@ -17,10 +17,10 @@ prototype(Kiltau.History:Component.Pagination) < prototype(Neos.Fusion:Component
         title={private.i18n.id('pagination.previous').translate()}
         filterArguments={props.filterArguments}
       />
-      <span>{private.i18n.id('pagination.label').arguments([props.page, props.numberOfPages]).translate()}</span>
+      <span>{private.i18n.id('pagination.label').arguments([props.page]).translate()}</span>
       <Kiltau.History:Component.PaginationLink
         page={props.page + 1}
-        isEnabled={props.page < props.numberOfPages}
+        isEnabled={props.hasOlder}
         icon="chevron-right"
         title={private.i18n.id('pagination.next').translate()}
         filterArguments={props.filterArguments}

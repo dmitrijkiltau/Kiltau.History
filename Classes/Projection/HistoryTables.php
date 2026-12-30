@@ -71,8 +71,8 @@ final readonly class HistoryTables
             DbalSchemaFactory::columnForWorkspaceName('source_workspace', $platform)->setNotnull(false),
         ]);
         $table->setPrimaryKey(['id']);
-        $table->addIndex(['sequence_number']);
-        $table->addIndex(['recorded_at']);
+        // the order of the list, also within a date range
+        $table->addIndex(['recorded_at', 'sequence_number']);
         return $table;
     }
 
@@ -96,8 +96,8 @@ final readonly class HistoryTables
             DbalSchemaFactory::columnForGenericText('changes', $platform),
         ]);
         $table->setPrimaryKey(['sequence_number']);
-        $table->addIndex(['changeset_id']);
-        $table->addIndex(['site_id']);
+        $table->addIndex(['changeset_id', 'site_id']);
+        $table->addIndex(['site_id', 'author_id']);
         $table->addIndex(['document_id']);
         $table->addIndex(['node_aggregate_id']);
         $table->addIndex(['author_id']);

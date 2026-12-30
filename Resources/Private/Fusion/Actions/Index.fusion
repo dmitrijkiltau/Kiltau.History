@@ -25,7 +25,7 @@ Kiltau.History.HistoryController.index = Neos.Fusion:Component {
           <p @if={Array.length(props.changesets) == 0} class="history-empty">
             {props.i18n.id(props.filter.active ? 'list.emptyFiltered' : 'list.empty').translate()}
           </p>
-          <Kiltau.History:Component.Pagination page={page} numberOfPages={numberOfPages} filterArguments={filterArguments}/>
+          <Kiltau.History:Component.Pagination page={page} hasOlder={hasOlder} filterArguments={filterArguments}/>
         </div>
       </main>
     </section>

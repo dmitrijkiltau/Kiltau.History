@@ -71,18 +71,19 @@ class HistoryController extends AbstractModuleController
         // within one site, naming it on every row says nothing
         $showSites = count($sites['visible']) > 1 && $filter->siteId === null;
 
-        $numberOfPages = max(1, (int)ceil($finder->countChangesets($filter) / self::CHANGESETS_PER_PAGE));
-        $page = min(max(1, $page), $numberOfPages);
+        // the upper bound keeps the offset an integer
+        $page = min(max(1, $page), 1_000_000);
+        $changesets = $this->presenter->changesets(
+            $contentRepository,
+            $liveNodes,
+            $filter,
+            $showSites ? $sites['visible'] : [],
+            self::CHANGESETS_PER_PAGE,
+            ($page - 1) * self::CHANGESETS_PER_PAGE
+        );
 
         $this->view->assignMultiple([
-            'changesets' => $this->presenter->changesets(
-                $contentRepository,
-                $liveNodes,
-                $filter,
-                $showSites ? $sites['visible'] : [],
-                self::CHANGESETS_PER_PAGE,
-                ($page - 1) * self::CHANGESETS_PER_PAGE
-            ),
+            'changesets' => $changesets['items'],
             'filter' => $filter,
             'filterArguments' => $filter->toArguments(),
             'withoutDocumentArguments' => $filter->withoutDocument()->toArguments(),
@@ -94,7 +95,7 @@ class HistoryController extends AbstractModuleController
             'showSites' => $showSites,
             'dimensions' => $this->dimensionOptions($contentRepository),
             'page' => $page,
-            'numberOfPages' => $numberOfPages,
+            'hasOlder' => $changesets['hasOlder'],
         ]);
     }
 
