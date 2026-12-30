@@ -35,9 +35,18 @@ composer require kiltau/history
 
 Run `cr:setup` and the replay again after every update that changes the projection.
 
-### Other content repositories
+### Several content repositories
 
-The package registers its projection in the `default` content repository preset. If a content repository uses another preset, add the projection to it:
+Each content repository has its own history tables. The commands above only cover the repository `default`, so run these once for every other one, and again after every update that changes the projection:
+
+```bash
+./flow cr:setup --content-repository <id>
+./flow subscription:replay Kiltau.History:HistoryProjection --content-repository <id> --force
+```
+
+The module shows the history of one repository: the one of the site whose domain you are logged in on.
+
+The package registers its projection in the `default` content repository preset. If a content repository uses another preset, add the projection to that preset first:
 
 ```yaml
 Neos:
@@ -48,8 +57,6 @@ Neos:
           'Kiltau.History:HistoryProjection':
             factoryObjectName: Kiltau\History\Projection\HistoryProjectionFactory
 ```
-
-Then pass `--content-repository <id>` to `cr:setup` and `subscription:replay`.
 
 ## Access
 
