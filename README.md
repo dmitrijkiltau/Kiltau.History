@@ -4,15 +4,13 @@ A backend module for Neos CMS that shows who changed what on the live site, when
 
 It adds *Management → History* to the backend. Showing the history only reads. The one thing that writes is restoring an old value, and that goes into your own workspace, never directly to the live site.
 
-![The history list with one publish opened, showing titles and descriptions before and after](Documentation/history.png)
+![The history timeline with filters on the left and one publish opened, showing values before and after](Documentation/history.png)
 
 ## Features
 
-- Timeline of publishes and direct changes to the live workspace, newest first and grouped by day
-- Each item says in short what was changed on which page; older ones are loaded while scrolling
-- Changes grouped by page, with before/after values, text differences and images
-- A sidebar with filters for date range, person, site, language and page (which gives the history of a page), and shortcuts to the recently changed pages
-- With several sites, the timeline names the site of each publish
+- Timeline of publishes and direct changes to the live workspace, grouped by day, loading older ones while scrolling
+- Each entry names the changed pages and what changed; opened, it shows before/after values, text differences and images
+- Filters for date range, person, site, language and page, and shortcuts to recently changed pages
 - Technical changes, such as automatically created content, are hidden by default
 - Repeated edits within one publish are merged, and edits that cancel each other out are left out
 - Restore the old value of a property or reference into your workspace, to check and publish it as usual
@@ -94,7 +92,7 @@ Only changed values can be restored: not moves, deletions, hiding or changes of 
 
 ## Development
 
-The Fusion code is in `NodeTypes/`: one file per prototype in `Component/<Name>/`, and the views of the controller in `Actions/`. `Resources/Private/Fusion/Root.fusion` only includes them.
+Fusion is in `NodeTypes/`: one prototype per file in `Component/<Name>/`, controller views in `Actions/`.
 
 The sources of the styles and scripts are in `Resources/Private/`. The built files in `Resources/Public/` are committed, so that installations need no asset build. After changing a source, build it and commit the result.
 
