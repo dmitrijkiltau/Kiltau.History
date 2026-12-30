@@ -33,3 +33,12 @@ document.addEventListener("htmx:confirm", (event) => {
 	);
 	dialog.showModal();
 });
+
+// Once the session has expired, a background request is redirected to the login page, which htmx would paste into the
+// module without its styles. Loading the whole page again shows the login page as it should look.
+document.addEventListener("htmx:beforeSwap", (event) => {
+	if (/\/neos\/login(\?|$)/.test(event.detail.xhr.responseURL)) {
+		event.detail.shouldSwap = false;
+		window.location.reload();
+	}
+});
