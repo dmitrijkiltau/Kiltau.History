@@ -273,6 +273,11 @@
 .history-details {
   margin-left: calc(var(--time-width) + var(--spacing-Full) * 2);
   padding: var(--spacing-Half) 0;
+
+  /* until htmx has loaded them, or the list would move twice */
+  &:empty {
+    padding: 0;
+  }
 }
 
 .neos.neos-module .history-older {
