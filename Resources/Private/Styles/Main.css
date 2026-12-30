@@ -306,7 +306,12 @@
 }
 
 .history-document {
-  margin-bottom: var(--spacing-Full);
+  margin-bottom: var(--spacing-Half);
+
+  /* the padding of the details already sets them apart from the next card */
+  &:last-child {
+    margin-bottom: 0;
+  }
 
   > header {
     display: flex;
