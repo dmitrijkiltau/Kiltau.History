@@ -23,7 +23,7 @@ prototype(Kiltau.History:Component.LoadOlder) < prototype(Neos.Fusion:Component)
       hx-swap="outerHTML"
       hx-sync="this:drop"
     >
-      <button type="button" class="neos-button">{private.i18n.id('list.older').translate()}</button>
+      <Kiltau.ModuleUi:Component.Button label={private.i18n.id('list.older').translate()}/>
     </li>
   `
 }

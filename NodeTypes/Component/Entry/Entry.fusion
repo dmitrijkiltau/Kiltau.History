@@ -7,19 +7,19 @@ prototype(Kiltau.History:Component.Entry) < prototype(Neos.Fusion:Component) {
   renderer = afx`
     <article class={'history-entry history-entry--' + props.entry.kind}>
       <header>
-        <span class="neos-label">{private.i18n.id('kind.' + props.entry.kind).translate()}</span>
-        <Neos.Workspace.Ui:Component.Icon icon={props.entry.icon}/>
+        <Kiltau.ModuleUi:Component.Badge label={private.i18n.id('kind.' + props.entry.kind).translate()}/>
+        <Kiltau.ModuleUi:Component.Icon icon={props.entry.icon}/>
         <strong>{String.htmlSpecialChars(props.entry.label)}</strong>
-        <span @if={props.entry.nodeTypeLabel != props.entry.label} class="history-subtle">{String.htmlSpecialChars(props.entry.nodeTypeLabel)}</span>
+        <span @if={props.entry.nodeTypeLabel != props.entry.label} class="ui-subtle">{String.htmlSpecialChars(props.entry.nodeTypeLabel)}</span>
         <Neos.Fusion:Loop items={props.entry.dimensions} itemName="dimension">
-          <span class="neos-label">{String.htmlSpecialChars(dimension)}</span>
+          <Kiltau.ModuleUi:Component.Badge label={dimension}/>
         </Neos.Fusion:Loop>
-        <span class="history-entry__author history-subtle">
+        <span class="history-entry__author ui-subtle">
           {String.htmlSpecialChars(private.i18n.id('details.edited').arguments([props.entry.author]).translate())}
           <time @if={props.entry.editedAt} datetime={Date.format(props.entry.editedAt, 'c')}>{', ' + Date.format(props.entry.editedAt, 'Y-m-d H:i')}</time>
         </span>
       </header>
-      <p @if={props.entry.notice} class="history-subtle">{props.entry.notice}</p>
+      <p @if={props.entry.notice} class="ui-subtle">{props.entry.notice}</p>
       <table @if={Array.length(props.entry.changes) > 0} class="history-changes">
         <thead>
           <tr>

@@ -7,6 +7,8 @@ prototype(Kiltau.History:Component.Document) < prototype(Neos.Fusion:Component) 
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
+    // not through i18n, two labels are used side by side
+    openLabel = ${I18n.translate('details.open', null, [], 'Main', 'Kiltau.History')}
     backendUri = Neos.Fusion:ActionUri {
       @if.exists = ${props.document.nodeAddress}
       request = ${request.mainRequest}
@@ -25,32 +27,28 @@ prototype(Kiltau.History:Component.Document) < prototype(Neos.Fusion:Component) 
   renderer = afx`
     <section class="history-document">
       <header>
-        <Neos.Workspace.Ui:Component.Icon icon={props.document.icon}/>
+        <Kiltau.ModuleUi:Component.Icon icon={props.document.icon}/>
         <h3>{String.htmlSpecialChars(props.document.label)}</h3>
-        <a
+        <Kiltau.ModuleUi:Component.Button
           @if={Array.length(props.document.historyArguments) > 0}
-          class="neos-button"
+          label={private.i18n.id('details.history').translate()}
+          icon="history"
+          isIconOnly={true}
           href={private.historyUri}
-          title={private.i18n.id('details.history').translate()}
-          aria-label={private.i18n.id('details.history').translate()}
-          hx-get={private.historyUri}
-          hx-target="#history-module-content"
-          hx-select="#history-module-content"
-          hx-swap="outerHTML"
-          hx-push-url="true"
-        >
-          <Neos.Workspace.Ui:Component.Icon icon="history"/>
-        </a>
-        <a
+          attributes.hx-get={private.historyUri}
+          attributes.hx-target="#ui-module"
+          attributes.hx-select="#ui-module"
+          attributes.hx-swap="outerHTML"
+          attributes.hx-push-url="true"
+        />
+        <Kiltau.ModuleUi:Component.Button
           @if={props.document.nodeAddress}
-          class="neos-button"
+          label={private.openLabel}
+          icon="external-link-alt"
+          isIconOnly={true}
           href={private.backendUri}
-          target="_blank"
-          title={private.i18n.id('details.open').translate()}
-          aria-label={private.i18n.id('details.open').translate()}
-        >
-          <Neos.Workspace.Ui:Component.Icon icon="external-link-alt"/>
-        </a>
+          attributes.target="_blank"
+        />
       </header>
       <Neos.Fusion:Loop items={props.document.entries} itemName="entry">
         <Kiltau.History:Component.Entry entry={entry}/>

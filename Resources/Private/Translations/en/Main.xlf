@@ -34,10 +34,6 @@
         <source>Changed without publishing from a workspace, for example during setup or an import</source>
       </trans-unit>
 
-      <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filter</source>
-      </trans-unit>
-
       <trans-unit id="filter.person" xml:space="preserve">
         <source>Person</source>
       </trans-unit>
@@ -76,10 +72,6 @@
 
       <trans-unit id="filter.technicalHint" xml:space="preserve">
         <source>Automatically created content, final clean-up of deleted content and changes to the site structure</source>
-      </trans-unit>
-
-      <trans-unit id="filter.reset" xml:space="preserve">
-        <source>Reset filters</source>
       </trans-unit>
 
       <trans-unit id="filter.document" xml:space="preserve">

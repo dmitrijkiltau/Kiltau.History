@@ -42,11 +42,6 @@
         <target>Ohne Veröffentlichung aus einem Arbeitsbereich geändert, zum Beispiel bei der Einrichtung oder einem Import</target>
       </trans-unit>
 
-      <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filter</source>
-        <target>Filter</target>
-      </trans-unit>
-
       <trans-unit id="filter.person" xml:space="preserve">
         <source>Person</source>
         <target>Person</target>
@@ -95,11 +90,6 @@
       <trans-unit id="filter.technicalHint" xml:space="preserve">
         <source>Automatically created content, final clean-up of deleted content and changes to the site structure</source>
         <target>Automatisch angelegte Inhalte, endgültiges Aufräumen gelöschter Inhalte und Änderungen am Aufbau der Website</target>
-      </trans-unit>
-
-      <trans-unit id="filter.reset" xml:space="preserve">
-        <source>Reset filters</source>
-        <target>Filter zurücksetzen</target>
       </trans-unit>
 
       <trans-unit id="filter.document" xml:space="preserve">

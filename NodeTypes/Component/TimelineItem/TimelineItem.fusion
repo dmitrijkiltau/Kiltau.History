@@ -19,7 +19,7 @@ prototype(Kiltau.History:Component.TimelineItem) < prototype(Neos.Fusion:Compone
     <li class={'history-item history-kind--' + (props.changeset.tone || 'none')}>
       <button
         type="button"
-        class="history-toggle"
+        class="history-toggle ui-toggle"
         title={private.i18n.id('list.toggle').translate()}
         aria-expanded="false"
         aria-controls={private.detailsId}
@@ -33,11 +33,11 @@ prototype(Kiltau.History:Component.TimelineItem) < prototype(Neos.Fusion:Compone
             <strong>{String.htmlSpecialChars(props.changeset.person)}</strong>
             <span
               @if={props.changeset.sourceWorkspace && props.changeset.sourceWorkspace != props.changeset.person}
-              class="history-subtle"
+              class="ui-subtle"
             >
               {String.htmlSpecialChars(private.i18n.id('list.fromWorkspace').arguments([props.changeset.sourceWorkspace]).translate())}
             </span>
-            <span @if={!props.changeset.sourceWorkspace} class="history-subtle" title={private.i18n.id('list.directHint').translate()}>
+            <span @if={!props.changeset.sourceWorkspace} class="ui-subtle" title={private.i18n.id('list.directHint').translate()}>
               {private.i18n.id('list.direct').translate()}
             </span>
             <Neos.Fusion:Loop items={props.changeset.siteNames} itemName="siteName">
@@ -47,11 +47,11 @@ prototype(Kiltau.History:Component.TimelineItem) < prototype(Neos.Fusion:Compone
           <Neos.Fusion:Loop items={props.changeset.documents} itemName="document">
             <Kiltau.History:Component.DocumentSummary document={document}/>
           </Neos.Fusion:Loop>
-          <span @if={props.changeset.moreDocuments > 0} class="history-subtle">
+          <span @if={props.changeset.moreDocuments > 0} class="ui-subtle">
             {private.i18n.id('list.moreDocuments').arguments([props.changeset.moreDocuments]).translate()}
           </span>
         </span>
-        <Neos.Workspace.Ui:Component.Icon icon="chevron-down"/>
+        <Kiltau.ModuleUi:Component.Icon icon="chevron-down"/>
       </button>
       <div id={private.detailsId} class="history-details" hidden={true}></div>
     </li>

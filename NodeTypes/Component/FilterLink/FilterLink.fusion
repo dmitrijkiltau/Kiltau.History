@@ -1,5 +1,5 @@
 ##
-# Shows the list with other filters, replacing the whole module
+# A choice that shows the list with other filters
 #
 prototype(Kiltau.History:Component.FilterLink) < prototype(Neos.Fusion:Component) {
   label = ''
@@ -14,17 +14,6 @@ prototype(Kiltau.History:Component.FilterLink) < prototype(Neos.Fusion:Component
   }
 
   renderer = afx`
-    <a
-      class="history-choice"
-      href={private.uri}
-      aria-current={props.isActive ? 'true' : null}
-      hx-get={private.uri}
-      hx-target="#history-module-content"
-      hx-select="#history-module-content"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-    >
-      {String.htmlSpecialChars(props.label)}
-    </a>
+    <Kiltau.ModuleUi:Component.ChoiceLink label={props.label} href={private.uri} isActive={props.isActive}/>
   `
 }

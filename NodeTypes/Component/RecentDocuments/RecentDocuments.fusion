@@ -11,19 +11,16 @@ prototype(Kiltau.History:Component.RecentDocuments) < prototype(Neos.Fusion:Comp
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
 
   renderer = afx`
-    <nav class="history-facet history-recent" aria-labelledby="history-recent-title">
-      <h2 id="history-recent-title">{private.i18n.id('filter.recent').translate()}</h2>
-      <ul>
+    <nav class="history-recent" aria-label={private.i18n.id('filter.recent').translate()}>
+      <Kiltau.ModuleUi:Component.Facet legend={private.i18n.id('filter.recent').translate()}>
         <Neos.Fusion:Loop items={props.documents} itemName="document">
-          <li>
-            <Kiltau.History:Component.FilterLink
-              label={document.label}
-              arguments={document.arguments}
-              isActive={document.id == props.activeId}
-            />
-          </li>
+          <Kiltau.History:Component.FilterLink
+            label={document.label}
+            arguments={document.arguments}
+            isActive={document.id == props.activeId}
+          />
         </Neos.Fusion:Loop>
-      </ul>
+      </Kiltau.ModuleUi:Component.Facet>
     </nav>
   `
 }

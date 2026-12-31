@@ -17,9 +17,9 @@ Kiltau.History.HistoryController.details = Neos.Fusion:Component {
     <Neos.Fusion:Loop items={props.documents} itemName="document">
       <Kiltau.History:Component.Document document={document}/>
     </Neos.Fusion:Loop>
-    <p @if={isEmpty} class="history-empty">{props.i18n.id('details.noEffect').translate()}</p>
+    <Kiltau.ModuleUi:Component.Empty @if={isEmpty} text={props.i18n.id('details.noEffect').translate()}/>
     <div @if={moreDocuments > 0} class="history-more">
-      <Neos.Workspace.Ui:Component.Button
+      <Kiltau.ModuleUi:Component.Button
         label={props.i18n.id('details.more').arguments([moreDocuments]).translate()}
         attributes.hx-get={props.moreUri}
         attributes.hx-target="closest .history-more"

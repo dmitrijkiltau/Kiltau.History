@@ -2,9 +2,9 @@ prototype(Kiltau.History:Component.Change) < prototype(Neos.Fusion:Component) {
   /// \Kiltau\History\ViewModel\ChangeItem
   change = null
 
-  @private.empty = ${'<span class="history-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.History') + '</span>'}
+  @private.empty = ${'<span class="ui-subtle">' + I18n.translate('details.empty', null, [], 'Main', 'Kiltau.History') + '</span>'}
 
-  @private.deleted = ${'<span class="history-subtle">' + I18n.translate('value.deletedAsset', null, [], 'Main', 'Kiltau.History') + '</span>'}
+  @private.deleted = ${'<span class="ui-subtle">' + I18n.translate('value.deletedAsset', null, [], 'Main', 'Kiltau.History') + '</span>'}
 
   renderer = Neos.Fusion:Case {
     images {

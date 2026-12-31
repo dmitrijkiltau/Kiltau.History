@@ -5,8 +5,11 @@ Kiltau.History.HistoryController.restore = Neos.Fusion:Component {
   i18n = ${I18n.id('').source('Main').package('Kiltau.History')}
 
   renderer = afx`
-    <div class={'history-restore history-restore--' + (isRestored ? 'done' : 'refused')} role="status">
-      {props.i18n.id('restore.' + result).translate()}
+    <div class="history-restore" role="status">
+      <Kiltau.ModuleUi:Component.Message
+        text={props.i18n.id('restore.' + result).translate()}
+        tone={isRestored ? 'success' : 'danger'}
+      />
     </div>
   `
 }

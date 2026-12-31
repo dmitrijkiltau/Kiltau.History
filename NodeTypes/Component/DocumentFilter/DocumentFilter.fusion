@@ -17,21 +17,20 @@ prototype(Kiltau.History:Component.DocumentFilter) < prototype(Neos.Fusion:Compo
 
   renderer = afx`
     <p class="history-document-filter">
-      <Neos.Workspace.Ui:Component.Icon icon="filter"/>
+      <Kiltau.ModuleUi:Component.Icon icon="filter"/>
       <span>{String.htmlSpecialChars(private.i18n.id('filter.document').arguments([props.documentLabel]).translate())}</span>
-      <a
-        class="neos-button"
+      <Kiltau.ModuleUi:Component.Button
+        label={private.i18n.id('filter.document.remove').translate()}
+        icon="times"
+        isIconOnly={true}
+        isSmall={true}
         href={private.uri}
-        title={private.i18n.id('filter.document.remove').translate()}
-        aria-label={private.i18n.id('filter.document.remove').translate()}
-        hx-get={private.uri}
-        hx-target="#history-module-content"
-        hx-select="#history-module-content"
-        hx-swap="outerHTML"
-        hx-push-url="true"
-      >
-        <Neos.Workspace.Ui:Component.Icon icon="times"/>
-      </a>
+        attributes.hx-get={private.uri}
+        attributes.hx-target="#ui-module"
+        attributes.hx-select="#ui-module"
+        attributes.hx-swap="outerHTML"
+        attributes.hx-push-url="true"
+      />
     </p>
   `
 }

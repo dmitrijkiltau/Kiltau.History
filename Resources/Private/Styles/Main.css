@@ -1,153 +1,36 @@
-/* Extends the styles of the workspace module, using the custom properties of the Neos backend */
+/* The frame, the filters and the buttons come from Kiltau.ModuleUi, this is the timeline and what is in it */
 
-.history-subtle {
-  color: var(--textSubtleLight);
-}
+.neos.neos-module .history-dates {
+  margin: var(--spacing-Half) 0 calc(var(--spacing-Full) + var(--spacing-Half));
 
-.history-layout {
-  display: grid;
-  /* the sidebar is as wide as the one of the media module */
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: calc(2 * var(--spacing-Full));
-  max-width: 1400px;
-}
-
-.neos.neos-module .history-sidebar-toggle {
-  display: none;
-}
-
-.history-sidebar {
-  /* where the text of a choice starts, behind its marker */
-  --text-inset: calc(3px + var(--spacing-Half));
-  --group-gap: calc(var(--spacing-Full) + var(--spacing-Half));
-
-  position: sticky;
-  /* below the top bar of the backend */
-  top: calc(var(--unit) + var(--spacing-Full));
-  align-self: start;
-  max-height: calc(100vh - 2 * var(--unit) - 2 * var(--spacing-Full));
-  overflow-y: auto;
-  /* keeps the scrollbar off the content, which stays as wide with and without it */
-  padding-right: var(--spacing-Half);
-  scrollbar-gutter: stable;
-}
-
-/* the one of the backend has a light track, which looks like the thumb in here */
-.history-sidebar,
-.history-facet__options {
-  scrollbar-width: thin;
-  scrollbar-color: #5b5b5b transparent;
-}
-
-.neos.neos-module .history-filter {
-  margin: 0;
-
-  input[type="date"] {
+  input {
     box-sizing: border-box;
     width: 100%;
     margin: 0;
-    padding-left: var(--text-inset);
+    padding-left: calc(3px + var(--spacing-Half));
     color-scheme: dark;
   }
 
-  .neos-checkbox {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-Half);
-    margin: 0 0 var(--spacing-Full);
+  label {
+    display: block;
+    margin: var(--spacing-Half) 0 0;
+
+    > span {
+      display: block;
+      margin-bottom: var(--spacing-Quarter);
+      padding-left: calc(3px + var(--spacing-Half));
+      color: var(--textSubtleLight);
+    }
   }
 }
 
-.neos.neos-module .history-facet {
-  /* fieldsets don't shrink below their content, so long names would not be cut off */
-  min-width: 0;
-  margin: 0 0 var(--group-gap);
-  padding: 0;
-  border: 0;
-
-  legend,
-  h2 {
-    width: auto;
-    margin: 0 0 var(--spacing-Half);
-    padding: 0 0 0 var(--text-inset);
-    border: 0;
-    color: var(--textSubtleLight);
-    font-size: 12px;
-    font-weight: normal;
-    line-height: 20px;
-    text-transform: uppercase;
-  }
-
-  ul {
-    margin: 0;
-    list-style: none;
-  }
-
-  li {
-    margin: 0;
-  }
-
-  label {
-    position: relative;
-    margin: 0;
-  }
-
-  input[type="radio"] {
-    position: absolute;
-    margin: 0;
-    opacity: 0;
-  }
-
-  .history-choice {
-    display: block;
-    overflow: hidden;
-    padding: var(--spacing-Quarter) var(--spacing-Half);
-    border-left: 3px solid transparent;
-    color: white;
-    line-height: 22px;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover {
-      background-color: var(--grayMedium);
-    }
-  }
-
-  input:checked + .history-choice,
-  .history-choice[aria-current] {
-    border-left-color: var(--blue);
-    background-color: var(--grayLight);
-  }
-
-  input:focus-visible + .history-choice,
-  a.history-choice:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: -2px;
-  }
+/* the dates belong to the periods above them */
+.neos.neos-module .ui-facet:has(+ .history-dates) {
+  margin-bottom: 0;
 }
 
 .neos.neos-module .history-recent {
-  margin-top: var(--group-gap);
-}
-
-.neos.neos-module .history-facet__options {
-  max-height: 240px;
-  overflow-y: auto;
-}
-
-/* has to outweigh the margin of the labels in a facet */
-.neos.neos-module .history-facet .history-date {
-  display: block;
-  margin-top: calc(var(--spacing-Half) + var(--spacing-Quarter));
-
-  > span {
-    display: block;
-    margin-bottom: var(--spacing-Quarter);
-    padding-left: var(--text-inset);
-    color: var(--textSubtleLight);
-  }
+  margin-top: calc(var(--spacing-Full) + var(--spacing-Half));
 }
 
 .history-document-filter {
@@ -155,10 +38,6 @@
   align-items: center;
   gap: var(--spacing-Half);
   margin: 0 0 var(--spacing-Full);
-}
-
-.history-empty {
-  padding: var(--spacing-Full) 0;
 }
 
 .neos.neos-module .history-timeline {
@@ -329,6 +208,10 @@
   }
 }
 
+.neos.neos-module .history-document > header .ui-button {
+  min-width: var(--unit);
+}
+
 .history-entry,
 .history-item,
 .history-badge {
@@ -436,74 +319,13 @@
   display: inline-block;
   margin-left: var(--spacing-Half);
 
-  .neos-button {
-    height: 20px;
-    padding: 0 var(--spacing-Half);
-    font-size: 12px;
-    line-height: 20px;
-  }
-}
-
-.history-changes .history-restore--done {
-  color: var(--green);
-}
-
-.history-changes .history-restore--refused {
-  color: var(--warning);
-}
-
-/* looks like the confirmations of the workspace module, which are popovers */
-.neos.neos-module .history-dialog {
-  width: min(500px, calc(100% - 2 * var(--spacing-Full)));
-  margin: auto;
-  padding: 0;
-  border: 1px solid var(--grayLight);
-  border-radius: 0;
-  background: var(--grayDark);
-  color: white;
-
-  &::backdrop {
-    backdrop-filter: blur(3px);
-  }
-
-  form {
+  .ui-message {
     margin: 0;
   }
+}
 
-  header {
-    margin: var(--defaultMargin);
-    /* space for the close button */
-    margin-right: var(--wideMargin);
-  }
-
-  .neos-header {
-    font-size: 16px;
-    line-height: calc(var(--unit) / 2);
-  }
-
-  .neos-close {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: var(--unit);
-    height: var(--unit);
-    background: transparent;
-    color: white;
-    font-size: calc(var(--generalFontSize) + 4px);
-  }
-
-  section {
-    margin: var(--defaultMargin);
-    color: var(--textSubtleLight);
-  }
-
-  footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--spacing-Full);
-    margin: var(--defaultMargin);
-    background: transparent;
-  }
+.neos.neos-module .history-changes .history-restore .ui-button {
+  height: 20px;
 }
 
 .history-more {
@@ -511,27 +333,6 @@
 }
 
 @media (max-width: 767px) {
-  .history-layout {
-    display: block;
-  }
-
-  .neos.neos-module .history-sidebar-toggle {
-    display: inline-block;
-    margin-bottom: var(--spacing-Full);
-  }
-
-  .history-sidebar {
-    display: none;
-    position: static;
-    max-height: none;
-    padding-right: 0;
-    scrollbar-gutter: auto;
-  }
-
-  .history-sidebar--open {
-    display: block;
-  }
-
   .neos.neos-module .history-timeline {
     --time-width: 40px;
     --line-position: calc(var(--time-width) + 7px);

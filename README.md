@@ -1,8 +1,6 @@
 # Kiltau.History
 
-A backend module for Neos CMS that shows who changed what on the live site, when it was edited and when it was published, with the values before and after.
-
-It adds *Management → History* to the backend. Showing the history only reads. The one thing that writes is restoring an old value, and that goes into your own workspace, never directly to the live site.
+A backend module for Neos CMS, *Management → History*, that shows who changed what on the live site and when, with the values before and after. Restoring an old value goes into your own workspace, never directly to the live site.
 
 ![The history timeline with filters on the left and one publish opened, showing values before and after](Documentation/history.png)
 
@@ -33,22 +31,13 @@ composer require kiltau/history
 ./flow resource:publish
 ```
 
-`cr:setup` creates the history tables. The replay fills them from the events that already exist. It only rebuilds these tables and does not change content.
-
-Run `cr:setup` and the replay again after every update that changes the projection.
+The replay fills the history tables from the existing events and does not change content. Run `cr:setup` and the replay again after every update that changes the projection.
 
 ### Several content repositories
 
-Each content repository has its own history tables. The commands above only cover the repository `default`, so run these once for every other one, and again after every update that changes the projection:
+The commands above cover the repository `default`. For every other one, run `cr:setup` and the replay with `--content-repository <id>`. The module shows the repository of the site whose domain you are logged in on.
 
-```bash
-./flow cr:setup --content-repository <id>
-./flow subscription:replay Kiltau.History:HistoryProjection --content-repository <id> --force
-```
-
-The module shows the history of one repository: the one of the site whose domain you are logged in on.
-
-The package registers its projection in the `default` content repository preset. If a content repository uses another preset, add the projection to that preset first:
+A content repository with its own preset needs the projection added to it:
 
 ```yaml
 Neos:
@@ -64,58 +53,25 @@ Neos:
 
 All editors (`Neos.Neos:AbstractEditor`) can open the module. To limit it, change the permission for the privilege target `Kiltau.History:Backend.Module.Management.History`.
 
-Within the module:
-
-- Sites that a user is not allowed to read are left out completely, including who published them and when. A user can see a site if they can read its site node in at least one language.
-- A site that no longer exists is shown to administrators only.
-- Values of content that a user is not allowed to read are hidden.
-- Values of content that no longer exists are shown to administrators only.
+Users see only the sites and values they are allowed to read. Sites that no longer exist, and values of content that no longer exists, are shown to administrators only.
 
 ## Restoring
 
-*Restore* puts the value from before a change into your personal workspace. It needs the same permissions as editing the content by hand. If your workspace has no changes and is behind the live site, it is updated first.
+*Restore* puts the value from before a change into your personal workspace, with the same permissions as editing by hand. A disabled button says why on hover.
 
-The button is disabled if the content already has the old value or type, or if the old file has been deleted. Hovering it says which. This is checked when the entry is opened.
+Nothing is restored if your workspace differs from the live site in this value, or if the content, or a file or page the old value refers to, no longer exists. Moves, deletions, hiding and references with properties of their own cannot be restored.
 
-Nothing is restored if
-
-- your workspace differs from the live site in this value, so that an unpublished change is not overwritten
-- the content no longer exists, or the old value refers to a file or page that no longer exists
-
-### Node types
-
-*Restore* on a type change gives the content element its old type again, and writes back the values that were lost because the new type does not have them. Values that only the new type has are removed, as with any change of the type.
-
-It is also refused if
-
-- your workspace differs from the live site in the type, or in a value that only the new type has
-- the old type is not allowed in this place any more
-- the content has child elements that the old type does not allow
-
-Child content that a type change has hidden stays hidden. If a file that was lost with the type has since been deleted, the type and the other values are restored without it.
-
-Moves, deletions and hiding cannot be restored. References that have properties of their own are left out, because the history does not record these.
+Restoring a type change brings back the old type and the values lost with it, and removes values that only the new type has. It is also refused if your workspace differs in the type or in one of those values, or if the old type or the existing child elements are not allowed. Child content that the change has hidden stays hidden.
 
 ## Limits
 
-- Titles of deleted pages stay visible to everyone who can open the module. Once a deleted page is permanently removed, this includes pages that were restricted before.
-- A page moved to another site keeps its older entries on the old site. The move itself belongs to the new site, so users of the old site only do not see it.
-- Restoring builds the command with the property converter of the content repository, which Neos marks as internal, so check it after Neos updates.
-- Drafts and discarded changes are not recorded, nor are logins, users, media or settings.
-- The module uses Fusion components that `neos/workspace-ui` marks as internal, so check it after Neos updates.
+- Titles of deleted pages stay visible to everyone who can open the module, including formerly restricted pages once they are permanently removed.
+- A page moved to another site keeps its older entries on the old site. Users of the old site only do not see the move.
+- Drafts, discarded changes, logins, users, media and settings are not recorded.
 
 ## Development
 
-Fusion is in `NodeTypes/`: one prototype per file in `Component/<Name>/`, controller views in `Actions/`.
-
-The sources of the styles and scripts are in `Resources/Private/`. The built files in `Resources/Public/` are committed, so that installations need no asset build. After changing a source, build it and commit the result.
-
-The package builds them itself with [esbuild](https://esbuild.github.io/) and needs nothing from the Neos installation around it. With Node.js installed, run in the package directory:
-
-```bash
-npm install
-npm run build
-```
+The module is built on `kiltau/module-ui`. The built files in `Resources/Public/` are committed: after changing a source, run `npm install && npm run build` in the package directory.
 
 ## License
 

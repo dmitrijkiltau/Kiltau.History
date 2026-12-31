@@ -13,26 +13,30 @@ prototype(Kiltau.History:Component.RestoreButton) < prototype(Neos.Fusion:Compon
       format = 'htmx'
       arguments = ${props.arguments}
     }
-    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+    // not through i18n, both are used in one element
+    question = ${I18n.translate('restore.confirmTitle', null, [], 'Main', 'Kiltau.History') + ' ' + I18n.translate('restore.confirm', null, [], 'Main', 'Kiltau.History')}
+    restoreLabel = ${I18n.translate('restore.button', null, [], 'Main', 'Kiltau.History')}
   }
 
   renderer = afx`
     <div class="history-restore">
-      <Neos.Workspace.Ui:Component.Button
+      <Kiltau.ModuleUi:Component.Button
         @if={props.blockedReason}
-        label={private.i18n.id('restore.button').translate()}
+        label={private.restoreLabel}
         icon="undo"
-        disabled={true}
+        isSmall={true}
+        attributes.disabled={true}
         attributes.title={private.i18n.id(props.blockedReason).translate()}
       />
-      <Neos.Workspace.Ui:Component.Button
+      <Kiltau.ModuleUi:Component.Button
         @if={!props.blockedReason}
-        label={private.i18n.id('restore.button').translate()}
+        label={private.restoreLabel}
         icon="undo"
+        isSmall={true}
         attributes.title={private.i18n.id('restore.title').translate()}
         attributes.hx-post={private.restoreUri}
-        attributes.hx-headers={private.csrfHeaders}
-        attributes.hx-confirm={private.i18n.id('restore.confirmTitle').translate()}
+        attributes.hx-confirm={private.question}
+        attributes.data-confirm-label={private.restoreLabel}
         attributes.hx-target="closest .history-restore"
         attributes.hx-swap="outerHTML"
         attributes.hx-disabled-elt="this"
