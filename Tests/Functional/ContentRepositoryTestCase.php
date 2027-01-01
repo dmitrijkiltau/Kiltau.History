@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Kiltau\History\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use GuzzleHttp\Psr7\ServerRequest;
 use Kiltau\History\Domain\Entry;
 use Kiltau\History\Domain\EntryMerger;
@@ -82,6 +84,8 @@ abstract class ContentRepositoryTestCase extends FunctionalTestCase
     {
         parent::setUpBeforeClass();
         $objectManager = self::$bootstrap->getObjectManager();
+        // an aborted run leaves tables without a migration history, which the migrations fail on
+        (new SchemaTool($objectManager->get(EntityManagerInterface::class)))->dropDatabase();
         // workspaces have owners and roles, and files are stored, in tables that only the migrations create
         $settings = $objectManager->get(ConfigurationManager::class)
             ->getConfiguration(ConfigurationManager::CONFIGURATION_TYPE_SETTINGS, 'Neos.Flow');
